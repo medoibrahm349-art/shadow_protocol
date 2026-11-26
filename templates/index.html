@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadow Protocol | Cyber Security</title>
+    <!-- خطوط جوجل التكنولوجية -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- مكتبة الأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- مكتبة CryptoJS (ضرورية لـ AES و SHA) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<!-- INTRO STARTUP SCREEN -->
+<div id="intro-screen">
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="intro-content">
+        <div class="boot-label">SHADOW PROTOCOL // SYSTEM BOOT</div>
+
+        <div class="boot-title">
+            INITIALIZING <span>SECURITY SYSTEM</span>
+        </div>
+
+        <div class="boot-terminal" id="boot-terminal">
+            <p>> Establishing secure connection...</p>
+        </div>
+
+        <div class="boot-progress">
+            <div id="boot-progress-bar"></div>
+        </div>
+
+        <div class="boot-percent">
+            SYSTEM LOADING <span id="boot-percent">0%</span>
+        </div>
+
+        <h1 id="intro-welcome">
+            WELCOME TO<br>
+            <span>SHADOW PROTOCOL</span>
+        </h1>
+    </div>
+</div>
+<!-- شريط التنقل -->
+<nav>
+    <div class="logo" onclick="showPage('home')" style="cursor: pointer;">
+        <i class="fa-solid fa-shield-halved logo-icon"></i>
+        SHADOW <span>PROTOCOL</span>
+    </div>
+    <div class="nav-links">
+        <a href="#" onclick="showPage('home')" id="nav-home" class="active"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="#" onclick="showPage('about')" id="nav-about"><i class="fa-solid fa-circle-info"></i> About</a>
+        <a href="#" onclick="showPage('tools')" id="nav-tools"><i class="fa-solid fa-user-shield"></i> Encryption Tools</a>
+    </div>
+</nav>
+
+<!-- ================= الصفحة الرئيسية ================= -->
+<div id="home-page" class="page-section active-page">
+    <header class="hero">
+        <div class="hero-content">
+            <h1>WELCOME TO <br><span class="glow-text">SHADOW PROTOCOL</span></h1>
+            <p>Explore the world of cryptography, encryption and decryption.</p>
+            <a href="#" onclick="showPage('tools')" class="btn-tech">
+                START NOW <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </div>
+    </header>
+
+    <section class="features">
+        <div class="feature-card" onclick="showPage('about')">
+            <div class="card-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="card-text">
+                <h2>What is Cryptography?</h2>
+                <p>Cryptography is the science of protecting information through encryption and decryption.</p>
+            </div>
+        </div>
+
+        <div class="feature-card" onclick="showPage('tools')">
+            <div class="card-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+            <div class="card-text">
+                <h2>Encryption Tools</h2>
+                <p>Discover different encryption algorithms and secure your messages.</p>
+            </div>
+            <i class="fa-solid fa-lock card-bg-lock"></i>
+        </div>
+    </section>
+</div>
+
+<!-- ================= صفحة الأدوات ================= -->
+<div id="tools-page" class="page-section">
+    <section class="crypto-container">
+        <h2 class="section-title">INTERACTIVE <span>CRYPTOGRAPHY</span></h2>
+        
+        <div class="crypto-box">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="algorithm">Select Algorithm</label>
+                    <select id="algorithm">
+                        <option value="caesar">Caesar Cipher</option>
+                        <option value="vigenere">Vigenère Cipher</option>
+                        <option value="mono">Monoalphabetic Cipher</option>
+                        <option value="rail">Rail Fence Cipher</option>
+                        <!-- الطرق الجديدة -->
+                        <option value="otp">One-Time Pad (Vernam)</option>
+                        <option value="hill">Hill Cipher (2x2)</option>
+                        <option value="rsa">RSA Cipher</option>
+                        <option value="aes">AES Cipher</option>
+                        <option value="jefferson">Jefferson Disk</option>
+                        <option value="sha">SHA-2 Hash (One-Way)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="operation">Select Operation</label>
+                    <select id="operation">
+                        <option value="encrypt">Encryption / Hash</option>
+                        <option value="decrypt">Decryption</option>
+                    </select>
+                </div>
+            </div>
+
+            <label for="message">Your Message</label>
+            <textarea id="message" placeholder="Enter your message here..."></textarea>
+
+            <div id="key-area">
+                <label for="key" id="key-label">Enter Key</label>
+                <input type="text" id="key" placeholder="Enter your key">
+            </div>
+
+            <div class="button-group">
+                <button onclick="processMessage()" class="btn primary" id="action-btn">
+                    RUN ENCRYPTION
+                </button>
+                <button onclick="clearFields()" class="btn secondary">
+                    CLEAR
+                </button>
+            </div>
+
+            <div class="result-box">
+                <label>RESULT</label>
+                <div id="result">Your result will appear here...</div>
+                <button onclick="copyResult()" class="copy-btn">
+                    <i class="fa-regular fa-copy"></i> COPY RESULT
+                </button>
+            </div>
+
+            <p id="status"></p>
+        </div>
+    </section>
+</div>
+
+<!-- ================= صفحة من نحن ================= -->
+<div id="about-page" class="page-section">
+    <section class="about-container">
+        <h2 class="section-title">WHAT IS <span>CRYPTOGRAPHY?</span></h2>
+        <div class="about-content">
+            <p>Cryptography is the practice and study of techniques for secure communication in the presence of adversarial behavior. More generally, cryptography is about constructing and analyzing protocols that prevent third parties or the public from reading private messages.</p>
+            <p>Core concepts related to information security (data confidentiality, data integrity, authentication, and non-repudiation) are also central to cryptography. Modern cryptography exists at the intersection of the disciplines of mathematics, computer science, information security, and electrical engineering.</p>
+            <br>
+            <button onclick="showPage('home')" class="btn secondary" style="width: 100%;">BACK TO HOME</button>
+        </div>
+    </section>
+</div>
+
+<footer>
+    <div class="footer-line"></div>
+    <h3><i class="fa-solid fa-lock footer-lock"></i></h3>
+    <p>SECURE • ENCRYPT • PROTECT</p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
