@@ -42,6 +42,9 @@ function getKeySettings() {
         } else if (algorithm === "hill") {
             keyLabel.textContent = "Enter 2x2 Matrix (4 numbers)";
             keyInput.placeholder = "Example: 3 3 2 5";
+        } else if (algorithm === "playfair") {
+            keyLabel.textContent = "Enter Keyword (No J)";
+            keyInput.placeholder = "Example: MONARCHY";
         } else if (algorithm === "rsa") {
             keyLabel.textContent = "Enter (p, q, e) or (p, q, d)";
             keyInput.placeholder = "Example: 61 53 17";
@@ -213,7 +216,94 @@ function hillCipher(text, keyStr, decrypt) {
     return result;
 }
 
-// 3. RSA Cipher
+// 3. Playfair Cipher
+function playfairCipher(text, keyStr, decrypt) {
+    // 1. تنظيف المفتاح وإزالة التكرار
+    let key = keyStr.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
+    let uniqueKey = "";
+    for (let char of key) {
+        if (!uniqueKey.includes(char)) uniqueKey += char;
+    }
+    
+    // 2. إنشاء المصفوفة 5x5
+    const alphabetPF = "ABCDEFGHIKLMNOPQRSTUVWXYZ"; // بدون J
+    for (let char of alphabetPF) {
+        if (!uniqueKey.includes(char)) uniqueKey += char;
+    }
+    
+    let matrix = [];
+    for (let i = 0; i < 5; i++) {
+        matrix.push(uniqueKey.slice(i * 5, i * 5 + 5).split(""));
+    }
+    
+    // دالة مساعدة للبحث عن إحداثيات الحرف
+    function findChar(char) {
+        for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 5; c++) {
+                if (matrix[r][c] === char) return { r, c };
+            }
+        }
+    }
+
+    if (decrypt) {
+        // فك التشفير
+        text = text.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
+        if (text.length % 2 !== 0) throw new Error("Encrypted text length must be even.");
+        
+        let result = "";
+        for (let i = 0; i < text.length; i += 2) {
+            let char1 = text[i], char2 = text[i + 1];
+            let pos1 = findChar(char1), pos2 = findChar(char2);
+            
+            if (pos1.r === pos2.r) {
+                result += matrix[pos1.r][(pos1.c - 1 + 5) % 5] + matrix[pos2.r][(pos2.c - 1 + 5) % 5];
+            } else if (pos1.c === pos2.c) {
+                result += matrix[(pos1.r - 1 + 5) % 5][pos1.c] + matrix[(pos2.r - 1 + 5) % 5][pos2.c];
+            } else {
+                result += matrix[pos1.r][pos2.c] + matrix[pos2.r][pos1.c];
+            }
+        }
+        return result;
+    } else {
+        // التشفير
+        text = text.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
+        
+        // تقسيم النص لأزواج وإضافة X لو في حرفين متشابهين أو حرف زايد
+        let pairs = [];
+        for (let i = 0; i < text.length; i++) {
+            let char1 = text[i];
+            let char2 = text[i + 1];
+            if (char1 === char2) {
+                pairs.push(char1 + "X");
+            } else {
+                pairs.push(char1 + char2);
+                i++; // تخطي الحرف اللي اتاخد
+            }
+        }
+        if (text.length % 2 !== 0 && pairs[pairs.length - 1].length === 1) {
+            pairs[pairs.length - 1] += "X";
+        } else if (pairs.length > 0 && pairs[pairs.length - 1].length === 1) {
+            pairs[pairs.length - 1] += "X";
+        }
+
+        let result = "";
+        for (let pair of pairs) {
+            let pos1 = findChar(pair[0]);
+            let pos2 = findChar(pair[1] ? pair[1] : "X");
+            
+            if (pos1.r === pos2.r) {
+                result += matrix[pos1.r][(pos1.c + 1) % 5] + matrix[pos2.r][(pos2.c + 1) % 5];
+            } else if (pos1.c === pos2.c) {
+                result += matrix[(pos1.r + 1) % 5][pos1.c] + matrix[(pos2.r + 1) % 5][pos2.c];
+            } else {
+                result += matrix[pos1.r][pos2.c] + matrix[pos2.r][pos1.c];
+            }
+        }
+        return result;
+    }
+}
+
+// 4. RSA Cipher
 function rsaCipher(text, keyStr, decrypt) {
     let parts = keyStr.trim().split(/\s+/).map(Number);
     if (parts.length !== 3 || parts.some(isNaN)) throw new Error("Key must be 3 numbers (p, q, e) for encrypt or (p, q, d) for decrypt.");
@@ -256,7 +346,7 @@ function rsaCipher(text, keyStr, decrypt) {
     }
 }
 
-// 4. AES Cipher (باستخدام CryptoJS)
+// 5. AES Cipher (باستخدام CryptoJS)
 function aesCipher(text, password, decrypt) {
     if (!password) throw new Error("Password is required for AES.");
     if (decrypt) {
@@ -269,7 +359,7 @@ function aesCipher(text, password, decrypt) {
     }
 }
 
-// 5. Jefferson Disk
+// 6. Jefferson Disk
 function jeffersonDisk(text, shift, decrypt) {
     shift = Number(shift);
     if (isNaN(shift)) throw new Error("Shift must be a number.");
@@ -310,7 +400,7 @@ function jeffersonDisk(text, shift, decrypt) {
     return result;
 }
 
-// 6. SHA-2 Family (Hashing)
+// 7. SHA-2 Family (Hashing)
 function shaHash(text) {
     // استخدام CryptoJS لعمل SHA-256
     return CryptoJS.SHA256(text).toString();
@@ -348,6 +438,8 @@ function processMessage() {
             output = oneTimePad(text, key, decrypt);
         } else if (algorithm === "hill") {
             output = hillCipher(text, key, decrypt);
+        } else if (algorithm === "playfair") {
+            output = playfairCipher(text, key, decrypt);
         } else if (algorithm === "rsa") {
             output = rsaCipher(text, key, decrypt);
         } else if (algorithm === "aes") {
@@ -381,7 +473,7 @@ function copyResult() {
     if (result === "Your result will appear here..." || result === "No result") return;
     navigator.clipboard.writeText(result).then(() => {
         document.getElementById("status").textContent = "Result copied successfully!";
-        document.getElementById("status").style.color = "#00e6ff";
+        status.style.color = "#00e6ff";
     }).catch(() => {
         document.getElementById("status").textContent = "Copy failed.";
     });
