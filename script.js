@@ -10,13 +10,83 @@ function showPage(pageId) {
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-// ==================== إعدادات المفاتيح للخوارزميات ====================
+// ==================== إعدادات المفاتيح ومعلومات الخوارزميات ====================
 function getKeySettings() {
     const algorithm = document.getElementById("algorithm").value;
     const keyLabel = document.getElementById("key-label");
     const keyInput = document.getElementById("key");
     const opSelect = document.getElementById("operation");
 
+    // ==== 1. تحديث معلومات الخوارزمية (التاريخ - المميزات - العيوب) ====
+    const infoHistory = document.getElementById("info-history");
+    const infoPros = document.getElementById("info-pros");
+    const infoCons = document.getElementById("info-cons");
+
+    const algoInfo = {
+        caesar: {
+            history: "Used by Julius Caesar around 58 BC to protect military messages. It is one of the earliest and simplest substitution ciphers.",
+            pros: "Very easy to understand and implement. Good for teaching basic cryptography.",
+            cons: "Extremely insecure. Only 25 possible keys (brute force easily). Vulnerable to frequency analysis."
+        },
+        vigenere: {
+            history: "Invented by Giovan Battista Bellaso in 1553, later misattributed to Blaise de Vigenère. Known as 'le chiffre indéchiffrable' (the indecipherable cipher) for 300 years.",
+            pros: "Much stronger than Caesar. Resists simple frequency analysis because one letter can be encrypted into different letters.",
+            cons: "Vulnerable to Kasiski examination (finding key length) and Friedman test. Key must be truly random."
+        },
+        mono: {
+            history: "Evolved over centuries, used widely in the Middle Ages and by secret societies. Replaces each letter with another based on a permutation.",
+            pros: "Hides letter frequency patterns better than simple Caesar.",
+            cons: "Still vulnerable to frequency analysis. Key space is huge (26!), but language patterns give it away."
+        },
+        rail: {
+            history: "A transposition cipher used in ancient Greece (Scytale). It doesn't replace letters but rearranges their order.",
+            pros: "Simple to implement and understand. Good for demonstrating transposition.",
+            cons: "Very weak. Easy to crack by trying different rail numbers (usually 2-10)."
+        },
+        otp: {
+            history: "Invented by Gilbert Vernam in 1917 and proven unbreakable by Claude Shannon in 1949. Used for the Washington-Moscow hotline during the Cold War.",
+            pros: "Mathematically unbreakable (perfect secrecy) IF used correctly (key random, as long as message, used only once).",
+            cons: "Highly impractical. Key distribution is a huge problem. Reusing the key breaks the security completely."
+        },
+        hill: {
+            history: "Invented by Lester S. Hill in 1929. It was the first cipher that could handle more than three symbols at once using linear algebra.",
+            pros: "Strong against simple frequency analysis because it encrypts blocks of letters.",
+            cons: "Vulnerable to known-plaintext attacks. Needs matrix inverse, limiting it to certain keys."
+        },
+        playfair: {
+            history: "Invented by Charles Wheatstone in 1854, but promoted by Lord Playfair. Used by British forces in WWI and WWII.",
+            pros: "Encrypts digraphs (two letters), making frequency analysis harder. Faster than complex ciphers manually.",
+            cons: "Only 26x26 grid, still vulnerable to modern cryptanalysis. Not secure for today's standards."
+        },
+        rsa: {
+            history: "Invented in 1977 by Rivest, Shamir, and Adleman. It revolutionized cryptography by introducing Public-Key cryptography.",
+            pros: "Solves the key distribution problem (Public/Private keys). Extremely secure with large primes.",
+            cons: "Very slow compared to symmetric ciphers. Requires large key sizes (2048+ bits) for security."
+        },
+        aes: {
+            history: "Established by NIST in 2001 as a replacement for DES. It is the global standard for symmetric encryption.",
+            pros: "Extremely fast, highly secure, and efficient. Used everywhere (Wi-Fi, HTTPS, WhatsApp, Banking).",
+            cons: "Requires secure key exchange. If the shared key is compromised, all data is lost."
+        },
+        jefferson: {
+            history: "Invented by Thomas Jefferson in the 1790s. It's a mechanical cipher device (cylinder with rotating disks).",
+            pros: "Provides a massive number of combinations (26^36 possibilities). Hard to crack manually.",
+            cons: "Obsolete in the digital age. Difficult to distribute the physical disks securely."
+        },
+        sha: {
+            history: "SHA-256 is part of the SHA-2 family, published by NSA in 2001. It is a cryptographic hash function, not encryption.",
+            pros: "One-way function (cannot be reversed). Used for password storage, digital signatures, and blockchain (Bitcoin).",
+            cons: "Not for encrypting data (you can't get the original message back). Vulnerable to collision attacks if not updated."
+        }
+    };
+
+    if (algoInfo[algorithm]) {
+        infoHistory.textContent = algoInfo[algorithm].history;
+        infoPros.textContent = algoInfo[algorithm].pros;
+        infoCons.textContent = algoInfo[algorithm].cons;
+    }
+
+    // ==== 2. إعدادات المفاتيح ====
     if (algorithm === "sha") {
         opSelect.value = "encrypt";
         opSelect.disabled = true;
@@ -71,12 +141,6 @@ function updateButtonText() {
     }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("algorithm").addEventListener("change", getKeySettings);
-    document.getElementById("operation").addEventListener("change", updateButtonText);
-    getKeySettings();
-});
-
 // ==================== تغيير الوضع (Dark/Light Mode) ====================
 function toggleTheme() {
     const body = document.body;
@@ -96,6 +160,11 @@ function toggleTheme() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("algorithm").addEventListener("change", getKeySettings);
+    document.getElementById("operation").addEventListener("change", updateButtonText);
+    getKeySettings(); // تشغيل إعدادات الخوارزمية الافتراضية
+
+    // تحميل الوضع المحفوظ
     const savedTheme = localStorage.getItem("theme");
     const icon = document.querySelector("#theme-toggle i");
     
@@ -320,7 +389,6 @@ function rsaCipher(text, keyStr, decrypt) {
     
     let p = parts[0], q = parts[1], key = parts[2];
     let n = p * q;
-    let phi = (p - 1) * (q - 1);
     
     function modPow(base, exp, mod) {
         let res = 1;
@@ -424,7 +492,6 @@ function processMessage() {
         let output;
         const decrypt = operation === "decrypt";
 
-        // تنفيذ الخوارزمية
         if (algorithm === "caesar") {
             if (!/^\d+$/.test(key)) throw new Error("Enter a valid shift number.");
             output = caesar(text, Number(key), decrypt);
@@ -454,7 +521,6 @@ function processMessage() {
         status.textContent = "Operation completed successfully!";
         status.style.color = "#00e6ff";
 
-        // --- عرض الخطوات ---
         if (stepsBox && stepsContent) {
             stepsContent.innerHTML = "";
             stepsBox.style.display = "block";
