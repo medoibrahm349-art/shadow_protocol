@@ -17,10 +17,9 @@ function getKeySettings() {
     const keyInput = document.getElementById("key");
     const opSelect = document.getElementById("operation");
 
-    // إظهار خيارات التشفير دائماً ما عدا SHA
     if (algorithm === "sha") {
         opSelect.value = "encrypt";
-        opSelect.disabled = true; // SHA لا يقبل فك التشفير
+        opSelect.disabled = true;
         keyLabel.textContent = "No Key Required";
         keyInput.disabled = true;
         keyInput.value = "";
@@ -153,9 +152,7 @@ function railFence(text, rails, decrypt) {
     return pattern.map(r => rows[r][indexes[r]++]).join("");
 }
 
-// ==================== الخوارزميات الجديدة ====================
-
-// 1. One-Time Pad (Vernam)
+// ==================== الخوارزميات الحديثة ====================
 function oneTimePad(text, key, decrypt) {
     key = key.toUpperCase().replace(/[^A-Z]/g, "");
     if (key.length < text.length) throw new Error("Key must be at least as long as the message.");
@@ -172,25 +169,22 @@ function oneTimePad(text, key, decrypt) {
             result += isUpper ? newChar : newChar.toLowerCase();
             keyIndex++;
         } else {
-            result += char; // تجاهل المسافات والعلامات
+            result += char;
         }
     }
     return result;
 }
 
-// 2. Hill Cipher (2x2)
 function hillCipher(text, keyStr, decrypt) {
     let key = keyStr.trim().split(/\s+/).map(Number);
     if (key.length !== 4 || key.some(isNaN)) throw new Error("Key must be exactly 4 numbers (e.g. 3 3 2 5).");
     
-    // تنظيف النص
     text = text.toUpperCase().replace(/[^A-Z]/g, "");
-    if (text.length % 2 !== 0) text += "X"; // حشو
+    if (text.length % 2 !== 0) text += "X";
 
     let matrix = [[key[0], key[1]], [key[2], key[3]]];
     
     if (decrypt) {
-        // حساب معكوس المصفوفة (Mod 26)
         let det = (matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]) % 26;
         if (det < 0) det += 26;
         let detInv = -1;
@@ -216,17 +210,13 @@ function hillCipher(text, keyStr, decrypt) {
     return result;
 }
 
-// 3. Playfair Cipher
 function playfairCipher(text, keyStr, decrypt) {
-    // 1. تنظيف المفتاح وإزالة التكرار
     let key = keyStr.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
     let uniqueKey = "";
     for (let char of key) {
         if (!uniqueKey.includes(char)) uniqueKey += char;
     }
-    
-    // 2. إنشاء المصفوفة 5x5
-    const alphabetPF = "ABCDEFGHIKLMNOPQRSTUVWXYZ"; // بدون J
+    const alphabetPF = "ABCDEFGHIKLMNOPQRSTUVWXYZ";
     for (let char of alphabetPF) {
         if (!uniqueKey.includes(char)) uniqueKey += char;
     }
@@ -236,7 +226,6 @@ function playfairCipher(text, keyStr, decrypt) {
         matrix.push(uniqueKey.slice(i * 5, i * 5 + 5).split(""));
     }
     
-    // دالة مساعدة للبحث عن إحداثيات الحرف
     function findChar(char) {
         for (let r = 0; r < 5; r++) {
             for (let c = 0; c < 5; c++) {
@@ -246,15 +235,12 @@ function playfairCipher(text, keyStr, decrypt) {
     }
 
     if (decrypt) {
-        // فك التشفير
         text = text.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
         if (text.length % 2 !== 0) throw new Error("Encrypted text length must be even.");
-        
         let result = "";
         for (let i = 0; i < text.length; i += 2) {
             let char1 = text[i], char2 = text[i + 1];
             let pos1 = findChar(char1), pos2 = findChar(char2);
-            
             if (pos1.r === pos2.r) {
                 result += matrix[pos1.r][(pos1.c - 1 + 5) % 5] + matrix[pos2.r][(pos2.c - 1 + 5) % 5];
             } else if (pos1.c === pos2.c) {
@@ -265,10 +251,7 @@ function playfairCipher(text, keyStr, decrypt) {
         }
         return result;
     } else {
-        // التشفير
         text = text.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
-        
-        // تقسيم النص لأزواج وإضافة X لو في حرفين متشابهين أو حرف زايد
         let pairs = [];
         for (let i = 0; i < text.length; i++) {
             let char1 = text[i];
@@ -277,12 +260,10 @@ function playfairCipher(text, keyStr, decrypt) {
                 pairs.push(char1 + "X");
             } else {
                 pairs.push(char1 + char2);
-                i++; // تخطي الحرف اللي اتاخد
+                i++;
             }
         }
-        if (text.length % 2 !== 0 && pairs[pairs.length - 1].length === 1) {
-            pairs[pairs.length - 1] += "X";
-        } else if (pairs.length > 0 && pairs[pairs.length - 1].length === 1) {
+        if (pairs.length > 0 && pairs[pairs.length - 1].length === 1) {
             pairs[pairs.length - 1] += "X";
         }
 
@@ -290,7 +271,6 @@ function playfairCipher(text, keyStr, decrypt) {
         for (let pair of pairs) {
             let pos1 = findChar(pair[0]);
             let pos2 = findChar(pair[1] ? pair[1] : "X");
-            
             if (pos1.r === pos2.r) {
                 result += matrix[pos1.r][(pos1.c + 1) % 5] + matrix[pos2.r][(pos2.c + 1) % 5];
             } else if (pos1.c === pos2.c) {
@@ -303,7 +283,6 @@ function playfairCipher(text, keyStr, decrypt) {
     }
 }
 
-// 4. RSA Cipher
 function rsaCipher(text, keyStr, decrypt) {
     let parts = keyStr.trim().split(/\s+/).map(Number);
     if (parts.length !== 3 || parts.some(isNaN)) throw new Error("Key must be 3 numbers (p, q, e) for encrypt or (p, q, d) for decrypt.");
@@ -312,7 +291,6 @@ function rsaCipher(text, keyStr, decrypt) {
     let n = p * q;
     let phi = (p - 1) * (q - 1);
     
-    // دالة الأس المعياري
     function modPow(base, exp, mod) {
         let res = 1;
         base = base % mod;
@@ -325,8 +303,6 @@ function rsaCipher(text, keyStr, decrypt) {
     }
 
     if (decrypt) {
-        // key هنا هو d
-        if ((key * parts[2]) % phi !== 1 && key > 1000) throw new Error("Invalid private key (d).");
         let result = "";
         let encryptedNums = text.split(" ").map(Number);
         for (let c of encryptedNums) {
@@ -335,7 +311,6 @@ function rsaCipher(text, keyStr, decrypt) {
         }
         return result;
     } else {
-        // key هنا هو e
         let result = [];
         for (let i = 0; i < text.length; i++) {
             let m = text.charCodeAt(i);
@@ -346,7 +321,6 @@ function rsaCipher(text, keyStr, decrypt) {
     }
 }
 
-// 5. AES Cipher (باستخدام CryptoJS)
 function aesCipher(text, password, decrypt) {
     if (!password) throw new Error("Password is required for AES.");
     if (decrypt) {
@@ -359,12 +333,9 @@ function aesCipher(text, password, decrypt) {
     }
 }
 
-// 6. Jefferson Disk
 function jeffersonDisk(text, shift, decrypt) {
     shift = Number(shift);
     if (isNaN(shift)) throw new Error("Shift must be a number.");
-    
-    // إنشاء 10 أقراص وهمية (كل قرص هو أبجدية مخلوطة)
     const disks = [
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "BCDEFGHIJKLMNOPQRSTUVWXYZA",
         "CDEFGHIJKLMNOPQRSTUVWXYZAB", "DEFGHIJKLMNOPQRSTUVWXYZABC",
@@ -372,23 +343,18 @@ function jeffersonDisk(text, shift, decrypt) {
         "GHIJKLMNOPQRSTUVWXYZABCDEF", "HIJKLMNOPQRSTUVWXYZABCDEFG",
         "IJKLMNOPQRSTUVWXYZABCDEFGH", "JKLMNOPQRSTUVWXYZABCDEFGHI"
     ];
-
     let result = "";
     let diskIndex = 0;
     text = text.toUpperCase();
-    
     for (let i = 0; i < text.length; i++) {
         let char = text[i];
         if (/[A-Z]/.test(char)) {
             let currentDisk = disks[diskIndex % disks.length];
-            // دوران القرص بناءً على المفتاح
             let rotatedDisk = currentDisk.slice(shift) + currentDisk.slice(0, shift);
             if (decrypt) {
-                // فك التشفير: نبحث عن الحرف في القرص المدور ونرجعه للأصل
                 let idx = rotatedDisk.indexOf(char);
                 result += alphabet[idx];
             } else {
-                // التشفير: نبحث عن الحرف في القرص الأصلي ونأخذ ما يقابله في المدور
                 let idx = alphabet.indexOf(char);
                 result += rotatedDisk[idx];
             }
@@ -400,13 +366,11 @@ function jeffersonDisk(text, shift, decrypt) {
     return result;
 }
 
-// 7. SHA-2 Family (Hashing)
 function shaHash(text) {
-    // استخدام CryptoJS لعمل SHA-256
     return CryptoJS.SHA256(text).toString();
 }
 
-// ==================== معالجة الرسائل ====================
+// ==================== معالجة الرسائل (مع الخطوات التعليمية) ====================
 function processMessage() {
     const text = document.getElementById("message").value;
     const key = document.getElementById("key").value.trim();
@@ -414,10 +378,14 @@ function processMessage() {
     const operation = document.getElementById("operation").value;
     const result = document.getElementById("result");
     const status = document.getElementById("status");
+    
+    const stepsBox = document.getElementById("steps-box");
+    const stepsContent = document.getElementById("steps-content");
 
     if (!text.trim()) {
         status.textContent = "Please enter a message first.";
         status.style.color = "#ff6868";
+        if (stepsBox) stepsBox.style.display = "none";
         return;
     }
 
@@ -425,6 +393,7 @@ function processMessage() {
         let output;
         const decrypt = operation === "decrypt";
 
+        // تنفيذ الخوارزمية
         if (algorithm === "caesar") {
             if (!/^\d+$/.test(key)) throw new Error("Enter a valid shift number.");
             output = caesar(text, Number(key), decrypt);
@@ -454,10 +423,110 @@ function processMessage() {
         status.textContent = "Operation completed successfully!";
         status.style.color = "#00e6ff";
 
+        // --- عرض الخطوات ---
+        if (stepsBox && stepsContent) {
+            stepsContent.innerHTML = "";
+            stepsBox.style.display = "block";
+
+            if (algorithm === "caesar") {
+                const shift = Number(key);
+                const firstChars = text.substring(0, 3).toUpperCase();
+                firstChars.split('').forEach(char => {
+                    if (/[A-Z]/.test(char)) {
+                        const charCode = char.charCodeAt(0) - 65;
+                        const newCode = decrypt ? (charCode - shift + 26) % 26 : (charCode + shift) % 26;
+                        const newChar = String.fromCharCode(newCode + 65);
+                        stepsContent.innerHTML += `<div class="step-line">Letter <span class="highlight-char">${char}</span> ${decrypt ? 'moves back' : 'shifts forward'} by <span class="highlight-char">${shift}</span> ➔ <span class="highlight-char">${newChar}</span></div>`;
+                    }
+                });
+            } 
+            else if (algorithm === "vigenere") {
+                const cleanKey = key.toUpperCase().replace(/[^A-Z]/g, "");
+                const firstChars = text.substring(0, 3).toUpperCase();
+                firstChars.split('').forEach((char, i) => {
+                    if (/[A-Z]/.test(char)) {
+                        const shift = cleanKey.charCodeAt(i % cleanKey.length) - 65;
+                        const charCode = char.charCodeAt(0) - 65;
+                        const newCode = decrypt ? (charCode - shift + 26) % 26 : (charCode + shift) % 26;
+                        const newChar = String.fromCharCode(newCode + 65);
+                        stepsContent.innerHTML += `<div class="step-line">Letter <span class="highlight-char">${char}</span> + Key <span class="highlight-char">${cleanKey[i % cleanKey.length]}</span> (Shift ${shift}) ➔ <span class="highlight-char">${newChar}</span></div>`;
+                    }
+                });
+            }
+            else if (algorithm === "otp") {
+                const cleanKey = key.toUpperCase().replace(/[^A-Z]/g, "");
+                const firstChars = text.substring(0, 3).toUpperCase();
+                firstChars.split('').forEach((char, i) => {
+                    if (/[A-Z]/.test(char) && cleanKey[i]) {
+                        const charVal = char.charCodeAt(0) - 65;
+                        const keyVal = cleanKey.charCodeAt(i) - 65;
+                        const newVal = decrypt ? (charVal - keyVal + 26) % 26 : (charVal + keyVal) % 26;
+                        const newChar = String.fromCharCode(newVal + 65);
+                        stepsContent.innerHTML += `<div class="step-line">Letter <span class="highlight-char">${char}</span> (${charVal}) ${decrypt ? '−' : '+'} Key <span class="highlight-char">${cleanKey[i]}</span> (${keyVal}) mod 26 ➔ <span class="highlight-char">${newChar}</span></div>`;
+                    }
+                });
+            }
+            else if (algorithm === "mono") {
+                const cleanKey = key.toUpperCase();
+                if (cleanKey.length === 26) {
+                    const firstChars = text.substring(0, 3).toUpperCase();
+                    firstChars.split('').forEach(char => {
+                        if (/[A-Z]/.test(char)) {
+                            const newChar = decrypt ? alphabet[cleanKey.indexOf(char)] : cleanKey[alphabet.indexOf(char)];
+                            stepsContent.innerHTML += `<div class="step-line">Substitute <span class="highlight-char">${char}</span> with <span class="highlight-char">${newChar || '?'}</span> based on custom alphabet.</div>`;
+                        }
+                    });
+                }
+            }
+            else if (algorithm === "rail") {
+                stepsContent.innerHTML += `<div class="step-line">1. The text is written in a zigzag pattern across <span class="highlight-char">${key}</span> rails.</div>`;
+                stepsContent.innerHTML += `<div class="step-line">2. The ciphertext is then read row by row from top to bottom.</div>`;
+            }
+            else if (algorithm === "hill") {
+                stepsContent.innerHTML += `<div class="step-line">1. Convert letters to numbers (A=0, B=1...).</div>`;
+                stepsContent.innerHTML += `<div class="step-line">2. Multiply the letter pairs by the key matrix: [<span class="highlight-char">${key}</span>].</div>`;
+                stepsContent.innerHTML += `<div class="step-line">3. Take the result modulo 26 to get the new encrypted letters.</div>`;
+            }
+            else if (algorithm === "playfair") {
+                stepsContent.innerHTML += `<div class="step-line">1. Build a 5x5 grid using the keyword: <span class="highlight-char">${key.toUpperCase()}</span> (J is merged with I).</div>`;
+                stepsContent.innerHTML += `<div class="step-line">2. Split the message into pairs of letters (e.g., HE LL O).</div>`;
+                stepsContent.innerHTML += `<div class="step-line">3. Apply Playfair rules: Same row (move right), Same col (move down), Rectangle (swap columns).</div>`;
+            }
+            else if (algorithm === "jefferson") {
+                stepsContent.innerHTML += `<div class="step-line">1. Align the Jefferson disks using the shift key: <span class="highlight-char">${key}</span>.</div>`;
+                stepsContent.innerHTML += `<div class="step-line">2. For each letter, read the corresponding letter from the next disk in the sequence.</div>`;
+            }
+            else if (algorithm === "rsa") {
+                const parts = key.split(" ").map(Number);
+                if (parts.length === 3) {
+                    const n = parts[0] * parts[1];
+                    stepsContent.innerHTML += `<div class="step-line">1. Compute Modulus <span class="highlight-char">n = p × q = ${n}</span>.</div>`;
+                    stepsContent.innerHTML += `<div class="step-line">2. For each character, calculate: <span class="highlight-char">(Char ^ ${parts[2]}) mod ${n}</span>.</div>`;
+                    stepsContent.innerHTML += `<div class="step-line">3. The results are numbers separated by spaces.</div>`;
+                }
+            }
+            else if (algorithm === "aes") {
+                stepsContent.innerHTML += `<div class="step-line">1. Derive a 256-bit key from your password: <span class="highlight-char">${key}</span>.</div>`;
+                stepsContent.innerHTML += `<div class="step-line">2. Break message into 16-byte blocks.</div>`;
+                stepsContent.innerHTML += `<div class="step-line">3. Apply 14 rounds of SubBytes, ShiftRows, MixColumns, and AddRoundKey.</div>`;
+                stepsContent.innerHTML += `<div class="step-line">4. Result is encoded in Base64 format.</div>`;
+            }
+            else if (algorithm === "sha") {
+                stepsContent.innerHTML += `<div class="step-line">1. SHA-256 processes the message in 512-bit chunks.</div>`;
+                stepsContent.innerHTML += `<div class="step-line">2. It performs 64 rounds of bitwise operations (AND, XOR, Shifts).</div>`;
+                stepsContent.innerHTML += `<div class="step-line">3. Output is a unique, irreversible 256-bit (64-character) hash.</div>`;
+            }
+
+            if (["caesar", "vigenere", "otp", "mono"].includes(algorithm) && text.length > 3) {
+                stepsContent.innerHTML += `<div style="color: #a0b8d0; font-size: 14px; margin-top: 10px;">* Showing the first 3 letters. The same logic applies to the rest.</div>`;
+            }
+        }
+
     } catch (error) {
         result.textContent = "No result";
         status.textContent = error.message;
         status.style.color = "#ff6868";
+        if (stepsBox) stepsBox.style.display = "none";
     }
 }
 
@@ -466,6 +535,8 @@ function clearFields() {
     document.getElementById("key").value = "";
     document.getElementById("result").textContent = "Your result will appear here...";
     document.getElementById("status").textContent = "";
+    const stepsBox = document.getElementById("steps-box");
+    if (stepsBox) stepsBox.style.display = "none";
 }
 
 function copyResult() {
@@ -473,16 +544,15 @@ function copyResult() {
     if (result === "Your result will appear here..." || result === "No result") return;
     navigator.clipboard.writeText(result).then(() => {
         document.getElementById("status").textContent = "Result copied successfully!";
-        status.style.color = "#00e6ff";
+        document.getElementById("status").style.color = "#00e6ff";
     }).catch(() => {
         document.getElementById("status").textContent = "Copy failed.";
     });
 }
-/* ===== SHADOW PROTOCOL INTRO ANIMATION ===== */
 
+// ==================== شاشة البداية (Intro Animation) ====================
 window.addEventListener("load", function () {
     const intro = document.getElementById("intro-screen");
-
     if (!intro) return;
 
     const canvas = document.getElementById("matrix-canvas");
@@ -492,7 +562,6 @@ window.addEventListener("load", function () {
     const terminal = document.getElementById("boot-terminal");
     const welcome = document.getElementById("intro-welcome");
 
-    // Matrix background
     let columns = [];
     const fontSize = 16;
     const characters = "01SHADOWPROTOCOL<>/{}[]";
@@ -500,7 +569,6 @@ window.addEventListener("load", function () {
     function resizeCanvas() {
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
-
         const count = Math.floor(canvas.width / fontSize);
         columns = Array(count).fill(1);
     }
@@ -511,35 +579,22 @@ window.addEventListener("load", function () {
     function drawMatrix() {
         ctx.fillStyle = "rgba(2, 8, 19, 0.08)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-
         ctx.font = fontSize + "px monospace";
 
         columns.forEach((y, index) => {
-            const char = characters[
-                Math.floor(Math.random() * characters.length)
-            ];
-
-            ctx.fillStyle = Math.random() > 0.8
-                ? "#ffffff"
-                : "#00e5ff";
-
-            ctx.fillText(
-                char,
-                index * fontSize,
-                y * fontSize
-            );
+            const char = characters[Math.floor(Math.random() * characters.length)];
+            ctx.fillStyle = Math.random() > 0.8 ? "#ffffff" : "#00e5ff";
+            ctx.fillText(char, index * fontSize, y * fontSize);
 
             if (y * fontSize > canvas.height && Math.random() > 0.975) {
                 columns[index] = 0;
             }
-
             columns[index]++;
         });
     }
 
     const matrixInterval = setInterval(drawMatrix, 45);
 
-    // Boot messages
     const messages = [
         "> Establishing secure connection...",
         "> Loading encryption modules...",
@@ -549,7 +604,6 @@ window.addEventListener("load", function () {
     ];
 
     let messageIndex = 0;
-
     const messageInterval = setInterval(() => {
         if (messageIndex < messages.length) {
             const line = document.createElement("p");
@@ -559,25 +613,20 @@ window.addEventListener("load", function () {
         }
     }, 850);
 
-    // Loading progress
     let progress = 0;
-
     const progressInterval = setInterval(() => {
         progress += 1;
-
         progressBar.style.width = progress + "%";
         percentText.textContent = progress + "%";
 
         if (progress >= 100) {
             clearInterval(progressInterval);
             clearInterval(messageInterval);
-
             welcome.classList.add("show-welcome");
 
             setTimeout(() => {
                 intro.classList.add("intro-hidden");
                 clearInterval(matrixInterval);
-
                 window.removeEventListener("resize", resizeCanvas);
             }, 2200);
         }
