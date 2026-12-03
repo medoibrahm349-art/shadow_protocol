@@ -49,12 +49,20 @@
         <i class="fa-solid fa-shield-halved logo-icon"></i>
         SHADOW <span>PROTOCOL</span>
     </div>
+
     <div class="nav-links">
         <a href="#" onclick="showPage('home')" id="nav-home" class="active"><i class="fa-solid fa-house"></i> Home</a>
         <a href="#" onclick="showPage('about')" id="nav-about"><i class="fa-solid fa-circle-info"></i> About</a>
         <a href="#" onclick="showPage('tools')" id="nav-tools"><i class="fa-solid fa-user-shield"></i> Encryption Tools</a>
+
+        <!-- زرار تغيير الوضع (لازم يكون جوه الـ div ده) -->
+        <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()">
+            <i class="fa-solid fa-sun"></i>
+        </button>
     </div>
 </nav>
+
+
 
 <!-- ================= الصفحة الرئيسية ================= -->
 <div id="home-page" class="page-section active-page">

@@ -77,6 +77,37 @@ document.addEventListener("DOMContentLoaded", () => {
     getKeySettings();
 });
 
+// ==================== تغيير الوضع (Dark/Light Mode) ====================
+function toggleTheme() {
+    const body = document.body;
+    const icon = document.querySelector("#theme-toggle i");
+    
+    body.classList.toggle("light-mode");
+    
+    if (body.classList.contains("light-mode")) {
+        icon.classList.remove("fa-sun");
+        icon.classList.add("fa-moon");
+        localStorage.setItem("theme", "light"); 
+    } else {
+        icon.classList.remove("fa-moon");
+        icon.classList.add("fa-sun");
+        localStorage.setItem("theme", "dark");
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const savedTheme = localStorage.getItem("theme");
+    const icon = document.querySelector("#theme-toggle i");
+    
+    if (savedTheme === "light") {
+        document.body.classList.add("light-mode");
+        if(icon) {
+            icon.classList.remove("fa-sun");
+            icon.classList.add("fa-moon");
+        }
+    }
+});
+
 // ==================== الخوارزميات الأساسية ====================
 function caesar(text, shift, decrypt) {
     shift = ((shift % 26) + 26) % 26;
