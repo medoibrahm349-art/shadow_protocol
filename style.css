@@ -10,12 +10,6 @@
     --text-muted: #a0b8d0;
     --text-main: #ffffff;
     --nav-bg: rgba(2, 8, 19, 0.7);
-    
-    /* متغيرات الوضع الفاتح (بتتفعل بالجافاسكريبت) */
-    --light-bg: #f4f7f6;
-    --light-text: #1a202c;
-    --light-panel: rgba(255, 255, 255, 0.85);
-    --light-border: rgba(0, 153, 204, 0.3);
 }
 
 * {
@@ -31,14 +25,14 @@ body {
     background-color: var(--dark-bg);
     color: var(--text-main);
     overflow-x: hidden;
-    background-image: url('hacker-bg.jpg'); 
+    background-image: url('hacker-bg.jpg'); /* صورة الوضع المظلم */
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
     transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-/* طبقة تعتيم فوق الخلفية */
+/* طبقة تعتيم فوق الخلفية (للوضع المظلم) */
 body::before {
     content: '';
     position: fixed;
@@ -56,119 +50,131 @@ h1, h2, h3, .logo, .btn-tech, .btn { font-family: 'Orbitron', sans-serif; }
 ::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.3); border-radius: 10px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--neon-blue); }
 
-/* ===== إعدادات الوضع الفاتح (Light Mode) ===== */
+/* ===== إعدادات الوضع الفاتح (Light Mode) - متوافق مع الصورة الزرقاء ===== */
 body.light-mode {
-    background-color: var(--light-bg);
-    color: var(--light-text);
-    background-image: none;
+    background-color: #020813; 
+    color: #ffffff; /* الخط أبيض */
+    background-image: url('light-bg.jpg'); /* الصورة الزرقاء اللي إنت حطيتها */
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
 }
 
 body.light-mode::before {
-    display: none;
+    background: rgba(2, 8, 19, 0.3); /* تعتيم خفيف جداً فوق الصورة */
+    display: block;
 }
 
 body.light-mode .crypto-container, 
 body.light-mode .about-container, 
 body.light-mode .feature-card {
-    background: var(--light-panel);
-    border-color: var(--light-border);
-    color: var(--light-text);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    background: rgba(4, 18, 33, 0.75); /* خلفية غامقة شفافة عشان يبان الكلام */
+    border-color: rgba(0, 229, 255, 0.5);
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
 }
 
 body.light-mode .card-text p,
 body.light-mode .about-content p,
 body.light-mode .step-line {
-    color: #334155;
+    color: #e2e8f0;
 }
 
 body.light-mode nav {
-    background: rgba(255, 255, 255, 0.9);
-    border-bottom: 1px solid var(--light-border);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    background: rgba(2, 8, 19, 0.85);
+    border-bottom: 1px solid rgba(0, 229, 255, 0.4);
 }
 
 body.light-mode .nav-links a {
-    color: #334155;
+    color: #e2e8f0;
 }
 
 body.light-mode .nav-links a:hover, 
 body.light-mode .nav-links a.active {
-    color: #0099cc;
-    background: rgba(0, 153, 204, 0.1);
-    box-shadow: none;
+    color: var(--neon-blue);
+    background: rgba(0, 229, 255, 0.15);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
 }
 
-body.light-mode .logo { color: #000; }
-body.light-mode .logo-icon { filter: drop-shadow(0 0 5px rgba(0, 153, 204, 0.5)); }
+body.light-mode .logo { color: #ffffff; }
+
+/* الهيرو (العنوان الرئيسي) في الوضع الفاتح */
+body.light-mode .hero-bg-image {
+    background-image: url('light-bg.jpg');
+}
+
+body.light-mode .hero-bg-image::before {
+    background: linear-gradient(to right, rgba(2, 8, 19, 0.9) 0%, transparent 60%); 
+}
 
 body.light-mode .hero h1,
 body.light-mode .hero p {
-    color: var(--light-text);
-    text-shadow: none;
+    color: #ffffff;
+    text-shadow: 0 0 15px rgba(0, 0, 0, 0.9);
 }
 
 body.light-mode .glow-text {
-    color: #0099cc;
-    text-shadow: none;
+    color: var(--neon-blue);
+    text-shadow: 0 0 20px var(--neon-blue), 0 0 40px rgba(0, 229, 255, 0.6);
 }
 
 body.light-mode select, 
 body.light-mode input, 
 body.light-mode textarea {
-    background: #ffffff;
-    color: #000;
-    border-color: #cbd5e1;
+    background: rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    border-color: rgba(0, 229, 255, 0.4);
 }
 
 body.light-mode select:focus, 
 body.light-mode input:focus, 
 body.light-mode textarea:focus {
-    box-shadow: 0 0 10px rgba(0, 153, 204, 0.2);
-    border-color: #0099cc;
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+    border-color: var(--neon-blue);
 }
 
 body.light-mode #result {
-    background: #f8fafc;
-    color: #0099cc;
-    border: 1px solid #cbd5e1;
+    background: #000;
+    color: var(--neon-blue);
+    border: 1px solid rgba(0, 229, 255, 0.3);
 }
 
 body.light-mode .steps-box {
-    background: rgba(0, 153, 204, 0.05);
-    border-left-color: #0099cc;
+    background: rgba(0, 229, 255, 0.1);
+    border-left-color: var(--neon-blue);
 }
 
 body.light-mode .steps-box h4,
 body.light-mode .highlight-char {
-    color: #0099cc;
+    color: var(--neon-blue);
 }
 
 body.light-mode .copy-btn {
-    color: #0099cc;
-    border-color: #0099cc;
+    color: var(--neon-blue);
+    border-color: var(--neon-blue);
 }
 
 body.light-mode .copy-btn:hover {
-    background: #0099cc;
-    color: #fff;
+    background: var(--neon-blue);
+    color: #000;
 }
 
 body.light-mode .team-member {
-    background: #fff;
-    border-color: #cbd5e1;
-    color: #334155;
+    background: rgba(0, 229, 255, 0.1);
+    border-color: rgba(0, 229, 255, 0.4);
+    color: #ffffff;
 }
 
 body.light-mode .team-member:hover {
-    border-color: #0099cc;
-    box-shadow: 0 4px 15px rgba(0, 153, 204, 0.2);
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
 }
 
 body.light-mode footer { background-color: transparent; }
-body.light-mode .footer-line { background: linear-gradient(90deg, transparent, #0099cc, transparent); }
-body.light-mode .footer-lock { color: #0099cc; filter: none; }
-body.light-mode footer p { color: #0099cc; }
+body.light-mode .footer-line { background: linear-gradient(90deg, transparent, var(--neon-blue), transparent); }
+body.light-mode .footer-lock { color: var(--neon-blue); filter: drop-shadow(0 0 10px var(--neon-blue)); }
+body.light-mode footer p { color: var(--neon-blue); }
+
 
 /* ===== زرار تغيير الوضع ===== */
 .theme-toggle {
@@ -194,14 +200,14 @@ body.light-mode footer p { color: #0099cc; }
 }
 
 body.light-mode .theme-toggle {
-    color: #0099cc;
-    border-color: #0099cc;
-    box-shadow: none;
+    color: var(--neon-blue);
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
 }
 
 body.light-mode .theme-toggle:hover {
-    background: #0099cc;
-    color: #fff;
+    background: var(--neon-blue);
+    color: #000;
 }
 
 /* ===== إخفاء وإظهار الصفحات ===== */
