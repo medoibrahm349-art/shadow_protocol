@@ -205,6 +205,37 @@ body.light-mode .footer-line { background: linear-gradient(90deg, transparent, #
 body.light-mode .footer-lock { color: #007bff; filter: drop-shadow(0 0 5px rgba(0, 123, 255, 0.5)); }
 body.light-mode footer p { color: #007bff; }
 
+/* ===== تعديلات أخيرة عشان تغميق الخطوط في اللايت مود ===== */
+body.light-mode .card-text h2,
+body.light-mode .section-title {
+    color: #0b2e59 !important; /* أزرق غامق جداً للعناوين */
+}
+
+body.light-mode .card-text p,
+body.light-mode .about-content p {
+    color: #334155 !important; /* رمادي غامق للنصوص */
+}
+
+body.light-mode .hero h1 {
+    color: #0b2e59 !important;
+}
+
+body.light-mode .hero p {
+    color: #1e3a8a !important;
+    font-weight: 600;
+}
+
+body.light-mode .btn-tech {
+    color: #0b2e59 !important;
+    border-color: #0b2e59 !important;
+    background: rgba(255, 255, 255, 0.8) !important;
+}
+
+body.light-mode .btn-tech:hover {
+    background: #0b2e59 !important;
+    color: #ffffff !important;
+}
+
 
 /* ===== زرار تغيير الوضع ===== */
 .theme-toggle {
@@ -394,7 +425,9 @@ nav {
     background-color: var(--dark-bg);
     transition: background-color 0.4s ease;
 }
-
+body.light-mode .features {
+    background-color: transparent;
+}
 .feature-card {
     flex: 1;
     min-width: 350px;
