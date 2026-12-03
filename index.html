@@ -133,28 +133,49 @@
                 <input type="text" id="key" placeholder="Enter your key">
             </div>
 
-            <div class="button-group">
-                <button onclick="processMessage()" class="btn primary" id="action-btn">
-                    RUN ENCRYPTION
-                </button>
-                <button onclick="clearFields()" class="btn secondary">
-                    CLEAR
-                </button>
-            </div>
-
             <div class="result-box">
-                <label>RESULT</label>
-                <div id="result">Your result will appear here...</div>
-                <button onclick="copyResult()" class="copy-btn">
-                    <i class="fa-regular fa-copy"></i> COPY RESULT
-                </button>
-            </div>
+    <label>RESULT</label>
+    <div id="result">Your result will appear here...</div>
+    <button onclick="copyResult()" class="copy-btn">
+        <i class="fa-regular fa-copy"></i> COPY RESULT
+    </button>
+</div>
+
+<!-- صندوق عرض الخطوات الجديد -->
+<div id="steps-box" class="steps-box" style="display: none;">
+    <h4><i class="fa-solid fa-list-check"></i> HOW IT WORKS (STEP-BY-STEP)</h4>
+    <div id="steps-content"></div>
+</div>
+
+<!-- صندوق عرض معلومات الخوارزمية -->
+<div id="info-box" class="info-box">
+    <h4 id="info-title"><i class="fa-solid fa-circle-info"></i> ALGORITHM INFO</h4>
+    <div class="info-grid">
+        <div class="info-item">
+            <strong>History:</strong>
+            <p id="info-history">Select an algorithm to see its history.</p>
+        </div>
+        <div class="info-item">
+            <strong>Pros:</strong>
+            <p id="info-pros"></p>
+        </div>
+        <div class="info-item">
+            <strong>Cons:</strong>
+            <p id="info-cons"></p>
+        </div>
+    </div>
+</div>
+
+<p id="status"></p>
 
             <!-- صندوق عرض الخطوات الجديد -->
             <div id="steps-box" class="steps-box" style="display: none;">
                 <h4><i class="fa-solid fa-list-check"></i> HOW IT WORKS (STEP-BY-STEP)</h4>
                 <div id="steps-content"></div>
             </div>
+                <label>RESULT</label>
+                <div id="result">Your result will appear here...</div>
+                <bu
 
             <!-- صندوق عرض معلومات الخوارزمية -->
             <div id="info-box" class="info-box">
