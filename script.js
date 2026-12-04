@@ -125,6 +125,7 @@ function getKeySettings() {
             keyInput.placeholder = "Example: 5";
         }
     }
+   
     updateButtonText();
 }
 
@@ -492,30 +493,8 @@ function processMessage() {
         let output;
         const decrypt = operation === "decrypt";
 
-        if (algorithm === "caesar") {
-            if (!/^\d+$/.test(key)) throw new Error("Enter a valid shift number.");
-            output = caesar(text, Number(key), decrypt);
-        } else if (algorithm === "vigenere") {
-            output = vigenere(text, key, decrypt);
-        } else if (algorithm === "mono") {
-            output = monoalphabetic(text, key, decrypt);
-        } else if (algorithm === "rail") {
-            output = railFence(text, key, decrypt);
-        } else if (algorithm === "otp") {
-            output = oneTimePad(text, key, decrypt);
-        } else if (algorithm === "hill") {
-            output = hillCipher(text, key, decrypt);
-        } else if (algorithm === "playfair") {
-            output = playfairCipher(text, key, decrypt);
-        } else if (algorithm === "rsa") {
-            output = rsaCipher(text, key, decrypt);
-        } else if (algorithm === "aes") {
-            output = aesCipher(text, key, decrypt);
-        } else if (algorithm === "jefferson") {
-            output = jeffersonDisk(text, key, decrypt);
-        } else if (algorithm === "sha") {
-            output = shaHash(text);
-        }
+       // استدعاء الشرح التفصيلي لكل خوارزمية من ملف steps.js
+stepsContent.innerHTML = generateSteps(algorithm, text, key, decrypt, alphabet);
 
         result.textContent = output;
         status.textContent = "Operation completed successfully!";

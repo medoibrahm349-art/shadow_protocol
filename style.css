@@ -909,3 +909,72 @@ footer p { color: var(--neon-blue); font-family: 'Orbitron', sans-serif; letter-
     .team-grid-new { grid-template-columns: repeat(2, 1fr); }
     .member .name { font-size: 18px; }
 }
+/* ===== تصميم صندوق الشرح التفصيلي (Deep Dive) ===== */
+.deep-dive-box {
+    margin-top: 20px;
+    padding: 25px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--neon-blue);
+    border-radius: 12px;
+    animation: fadeIn 0.4s ease;
+}
+
+.dd-title {
+    color: var(--neon-blue);
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.dd-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.dd-item strong {
+    color: var(--neon-blue);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.dd-item p {
+    color: var(--text-muted);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.formula-box {
+    background: #000;
+    padding: 15px;
+    border-radius: 8px;
+    font-family: monospace;
+    color: #00ffcc;
+    font-size: 16px;
+    text-align: center;
+    letter-spacing: 1px;
+    border-left: 3px solid #00ffcc;
+}
+
+/* دعم الوضع الفاتح (Light Mode) */
+body.light-mode .deep-dive-box {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: #007bff;
+}
+body.light-mode .dd-title, 
+body.light-mode .dd-item strong { 
+    color: #007bff; 
+}
+body.light-mode .dd-item p { 
+    color: #334155; 
+}
+body.light-mode .formula-box {
+    background: #f1f5f9;
+    color: #0056b3;
+    border-left-color: #007bff;
+}

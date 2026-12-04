@@ -119,6 +119,33 @@
                 <input type="text" id="key" placeholder="Enter your key">
             </div>
 
+            <!-- زرار الشرح التفصيلي -->
+<div style="margin-top: 15px; text-align: center;">
+    <button onclick="toggleDeepDive()" class="btn secondary" style="width: auto; padding: 10px 20px; font-size: 14px; border-color: var(--neon-blue);">
+        <i class="fa-solid fa-book-open"></i> DEEP DIVE EXPLANATION
+    </button>
+</div>
+
+<!-- صندوق الشرح التفصيلي (مخفي في البداية) -->
+<div id="deep-dive-box" class="deep-dive-box" style="display: none;">
+    <h3 id="dd-title" class="dd-title">Algorithm Name</h3>
+    
+    <div class="dd-grid">
+        <div class="dd-item">
+            <strong><i class="fa-solid fa-clock-rotate-left"></i> Historical Strength:</strong>
+            <p id="dd-strength">...</p>
+        </div>
+        <div class="dd-item">
+            <strong><i class="fa-solid fa-square-root-variable"></i> Mathematical Formula:</strong>
+            <div id="dd-formula" class="formula-box">...</div>
+        </div>
+        <div class="dd-item">
+            <strong><i class="fa-solid fa-language"></i> Symbol Reference:</strong>
+            <p id="dd-symbols">...</p>
+        </div>
+    </div>
+</div>
+
             <!-- 1. الأزرار -->
             <div class="button-group">
                 <button onclick="processMessage()" class="btn primary" id="action-btn">
@@ -169,58 +196,61 @@
 </div>
 
 <!-- ================= صفحة من نحن ================= -->
+<!-- ================= صفحة من نحن ================= -->
 <div id="about-page" class="page-section">
     <section class="about-container">
         <h2 class="section-title">ABOUT <span>SHADOW PROTOCOL</span></h2>
+        
+        <!-- امسح القديم وحط الجديد هنا -->
         <div class="about-content">
-    <div class="eyebrow">THE PEOPLE BEHIND THE CODE</div>
-    <h2 class="team-title">Meet the <span>Team</span></h2>
-    <p class="team-sub">Five minds. One mission: make cryptography hands-on.</p>
+            <div class="eyebrow">THE PEOPLE BEHIND THE CODE</div>
+            <h2 class="team-title">MEET THE <span>TEAM</span></h2>
+            <p class="team-sub">Five minds. One mission: make cryptography hands-on.</p>
 
-    <div class="team-grid-new">
-        <!-- محمد إبراهيم -->
-        <article class="member" style="--photo:url('photos/mohamed-ibrahim.jpg')">
-            <div class="info">
-                <div class="name">Mohamed Ibrahim</div>
-                <span class="role">TEAM</span>
+            <!-- كارت قائد الفريق (كبير) -->
+            <div class="leader-container">
+                <article class="member leader-card" style="--photo:url('photos/mohammed-seleema.jpg')">
+                    <div class="leader-badge">TEAM LEADER</div>
+                    <div class="info">
+                        <div class="name">Mohammed Seleema</div>
+                        <span class="role">SHADOW PROTOCOL</span>
+                    </div>
+                </article>
             </div>
-        </article>
 
-        <!-- محمد سليمة -->
-        <article class="member" style="--photo:url('photos/mohameed-selima.jpg')">
-            <div class="info">
-                <div class="name">Mohameed Selima</div>
-                <span class="role">TEAM</span>
-            </div>
-        </article>
+            <!-- كروت باقي الفريق (صغيرة) -->
+            <div class="team-grid-new">
+                <article class="member" style="--photo:url('photos/hamza-el-sayed.jpg')">
+                    <div class="info">
+                        <div class="name">Hamza Nashy</div>
+                        <span class="role">SHADOW PROTOCOL</span>
+                    </div>
+                </article>
 
-        <!-- محمود إمام -->
-        <article class="member" style="--photo:url('photos/mahmoud-emam.jpg')">
-            <div class="info">
-                <div class="name">Mahmoud Emam</div>
-                <span class="role">TEAM</span>
-            </div>
-        </article>
+                <article class="member" style="--photo:url('photos/mahmoud-emam.jpg')">
+                    <div class="info">
+                        <div class="name">Mahmoud Emam</div>
+                        <span class="role">SHADOW PROTOCOL</span>
+                    </div>
+                </article>
 
-        <!-- حمزة السيد -->
-        <article class="member" style="--photo:url('photos/hamza-el-sayed.jpg')">
-            <div class="info">
-                <div class="name">Hamza el sayed</div>
-                <span class="role">TEAM</span>
-            </div>
-        </article>
+                <article class="member" style="--photo:url('photos/mohamed-ibrahim.jpg')">
+                    <div class="info">
+                        <div class="name">Mohamed Ibrahim</div>
+                        <span class="role">SHADOW PROTOCOL</span>
+                    </div>
+                </article>
 
-        <!-- عمر محمود -->
-        <article class="member" style="--photo:url('photos/omar-mahmoud.jpg')">
-            <div class="info">
-                <div class="name">Omar mahmoud</div>
-                <span class="role">TEAM</span>
+                <article class="member" style="--photo:url('photos/omar-mahmoud.jpg')">
+                    <div class="info">
+                        <div class="name">Omar Mahmoud</div>
+                        <span class="role">SHADOW PROTOCOL</span>
+                    </div>
+                </article>
             </div>
-        </article>
-    </div>
-    
-    <button onclick="showPage('home')" class="btn secondary" style="width: 100%; margin-top: 30px;">BACK TO HOME</button>
-</div>
+            
+            <button onclick="showPage('home')" class="btn secondary" style="width: 100%; margin-top: 30px;">BACK TO HOME</button>
+        </div>
     </section>
 </div>
 
