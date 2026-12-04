@@ -24,14 +24,13 @@ body {
     background-color: var(--dark-bg);
     color: var(--text-main);
     overflow-x: hidden;
-    background-image: url('hacker-bg.jpg'); /* صورة الوضع المظلم */
+    background-image: url('hacker-bg.jpg');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
     transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-/* طبقة تعتيم فوق الخلفية */
 body::before {
     content: '';
     position: fixed;
@@ -43,7 +42,6 @@ body::before {
 
 h1, h2, h3, .logo, .btn-tech, .btn { font-family: 'Orbitron', sans-serif; }
 
-/* تخصيص شكل السكرول بار */
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: var(--dark-bg); }
 ::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.3); border-radius: 10px; }
@@ -192,7 +190,6 @@ body.light-mode .footer-line { background: linear-gradient(90deg, transparent, #
 body.light-mode .footer-lock { color: #007bff; filter: drop-shadow(0 0 5px rgba(0, 123, 255, 0.5)); }
 body.light-mode footer p { color: #007bff; }
 
-/* تعديلات تغميق الخطوط في اللايت مود */
 body.light-mode .card-text h2,
 body.light-mode .section-title {
     color: #0b2e59 !important; 
@@ -788,6 +785,7 @@ footer p { color: var(--neon-blue); font-family: 'Orbitron', sans-serif; letter-
     .boot-terminal { font-size: 11px; }
     .boot-title { font-size: 18px; }
 }
+
 /* ===== تصميم كروت الفريق الجديد ===== */
 .eyebrow {
     letter-spacing: 0.35em;
@@ -816,14 +814,49 @@ footer p { color: var(--neon-blue); font-family: 'Orbitron', sans-serif; letter-
     margin-bottom: 38px;
 }
 
+/* تعديل الشبكة عشان تبقى 4 كروت في الصف */
 .team-grid-new {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 18px;
     margin: 0 auto;
-    max-width: 1000px;
+    max-width: 900px;
 }
 
+/* كارت قائد الفريق */
+.leader-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.leader-card {
+    width: 100%;
+    max-width: 210px; /* نفس حجم الكروت الصغيرة */
+    aspect-ratio: 3/4; /* نفس الطول */
+    border: 2px solid var(--neon-blue);
+    box-shadow: 0 0 30px rgba(0, 229, 255, 0.4); 
+}
+
+.leader-badge {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(4, 16, 31, 0.9);
+    border: 1px solid var(--neon-blue);
+    color: var(--neon-blue);
+    padding: 4px 15px;
+    border-radius: 20px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    z-index: 10;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+    width: max-content;
+}
+
+/* تصميم الكارت الأساسي */
 .member {
     position: relative;
     aspect-ratio: 3/4;
@@ -909,6 +942,7 @@ footer p { color: var(--neon-blue); font-family: 'Orbitron', sans-serif; letter-
     .team-grid-new { grid-template-columns: repeat(2, 1fr); }
     .member .name { font-size: 18px; }
 }
+
 /* ===== تصميم صندوق الشرح التفصيلي (Deep Dive) ===== */
 .deep-dive-box {
     margin-top: 20px;

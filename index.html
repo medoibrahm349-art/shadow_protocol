@@ -119,32 +119,34 @@
                 <input type="text" id="key" placeholder="Enter your key">
             </div>
 
-            <!-- زرار الشرح التفصيلي -->
-<div style="margin-top: 15px; text-align: center;">
-    <button onclick="toggleDeepDive()" class="btn secondary" style="width: auto; padding: 10px 20px; font-size: 14px; border-color: var(--neon-blue);">
-        <i class="fa-solid fa-book-open"></i> DEEP DIVE EXPLANATION
-    </button>
-</div>
+            <!-- أزرار الشرح -->
+            <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button onclick="toggleDeepDive()" class="btn secondary" style="width: auto; padding: 10px 20px; font-size: 14px; border-color: var(--neon-blue);">
+                    <i class="fa-solid fa-book-open"></i> QUICK INFO
+                </button>
+                <button onclick="openDeepDive()" class="btn secondary" style="width: auto; padding: 10px 20px; font-size: 14px; border-color: var(--neon-blue);">
+                    <i class="fa-solid fa-graduation-cap"></i> FULL DEEP DIVE
+                </button>
+            </div>
 
-<!-- صندوق الشرح التفصيلي (مخفي في البداية) -->
-<div id="deep-dive-box" class="deep-dive-box" style="display: none;">
-    <h3 id="dd-title" class="dd-title">Algorithm Name</h3>
-    
-    <div class="dd-grid">
-        <div class="dd-item">
-            <strong><i class="fa-solid fa-clock-rotate-left"></i> Historical Strength:</strong>
-            <p id="dd-strength">...</p>
-        </div>
-        <div class="dd-item">
-            <strong><i class="fa-solid fa-square-root-variable"></i> Mathematical Formula:</strong>
-            <div id="dd-formula" class="formula-box">...</div>
-        </div>
-        <div class="dd-item">
-            <strong><i class="fa-solid fa-language"></i> Symbol Reference:</strong>
-            <p id="dd-symbols">...</p>
-        </div>
-    </div>
-</div>
+            <!-- صندوق الشرح التفصيلي البسيط (مخفي في البداية) -->
+            <div id="deep-dive-box" class="deep-dive-box" style="display: none;">
+                <h3 id="dd-title" class="dd-title">Algorithm Name</h3>
+                <div class="dd-grid">
+                    <div class="dd-item">
+                        <strong><i class="fa-solid fa-clock-rotate-left"></i> Historical Strength:</strong>
+                        <p id="dd-strength">...</p>
+                    </div>
+                    <div class="dd-item">
+                        <strong><i class="fa-solid fa-square-root-variable"></i> Mathematical Formula:</strong>
+                        <div id="dd-formula" class="formula-box">...</div>
+                    </div>
+                    <div class="dd-item">
+                        <strong><i class="fa-solid fa-language"></i> Symbol Reference:</strong>
+                        <p id="dd-symbols">...</p>
+                    </div>
+                </div>
+            </div>
 
             <!-- 1. الأزرار -->
             <div class="button-group">
@@ -196,18 +198,15 @@
 </div>
 
 <!-- ================= صفحة من نحن ================= -->
-<!-- ================= صفحة من نحن ================= -->
 <div id="about-page" class="page-section">
     <section class="about-container">
         <h2 class="section-title">ABOUT <span>SHADOW PROTOCOL</span></h2>
-        
-        <!-- امسح القديم وحط الجديد هنا -->
         <div class="about-content">
             <div class="eyebrow">THE PEOPLE BEHIND THE CODE</div>
             <h2 class="team-title">MEET THE <span>TEAM</span></h2>
             <p class="team-sub">Five minds. One mission: make cryptography hands-on.</p>
 
-            <!-- كارت قائد الفريق (كبير) -->
+            <!-- كارت قائد الفريق -->
             <div class="leader-container">
                 <article class="member leader-card" style="--photo:url('photos/mohammed-seleema.jpg')">
                     <div class="leader-badge">TEAM LEADER</div>
@@ -218,7 +217,7 @@
                 </article>
             </div>
 
-            <!-- كروت باقي الفريق (صغيرة) -->
+            <!-- كروت باقي الفريق -->
             <div class="team-grid-new">
                 <article class="member" style="--photo:url('photos/hamza-el-sayed.jpg')">
                     <div class="info">
@@ -226,21 +225,18 @@
                         <span class="role">SHADOW PROTOCOL</span>
                     </div>
                 </article>
-
                 <article class="member" style="--photo:url('photos/mahmoud-emam.jpg')">
                     <div class="info">
                         <div class="name">Mahmoud Emam</div>
                         <span class="role">SHADOW PROTOCOL</span>
                     </div>
                 </article>
-
                 <article class="member" style="--photo:url('photos/mohamed-ibrahim.jpg')">
                     <div class="info">
                         <div class="name">Mohamed Ibrahim</div>
                         <span class="role">SHADOW PROTOCOL</span>
                     </div>
                 </article>
-
                 <article class="member" style="--photo:url('photos/omar-mahmoud.jpg')">
                     <div class="info">
                         <div class="name">Omar Mahmoud</div>
@@ -250,6 +246,58 @@
             </div>
             
             <button onclick="showPage('home')" class="btn secondary" style="width: 100%; margin-top: 30px;">BACK TO HOME</button>
+        </div>
+    </section>
+</div>
+
+<!-- ================= صفحة الشرح التفصيلي (Deep Dive Page) ================= -->
+<div id="deep-dive-page" class="page-section">
+    <section class="crypto-container" style="max-width: 1000px;">
+        <button onclick="showPage('tools')" class="btn secondary" style="width: auto; margin-bottom: 20px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Tools
+        </button>
+        
+        <h2 class="section-title" id="dd-page-title">ALGORITHM <span>DEEP DIVE</span></h2>
+        
+        <div class="dd-page-content">
+            <!-- 1. History -->
+            <div class="dd-section-card">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> 1. History & Origin</h3>
+                <p id="dd-history-text"></p>
+            </div>
+
+            <!-- 2. Historical Strength -->
+            <div class="dd-section-card">
+                <h3><i class="fa-solid fa-gauge-high"></i> 2. Historical Strength</h3>
+                <p id="dd-strength-text"></p>
+            </div>
+
+            <!-- 3. Pros & Cons -->
+            <div class="dd-section-card">
+                <h3><i class="fa-solid fa-scale-balanced"></i> 3. Pros & Cons</h3>
+                <p><strong style="color:#00ffcc;">Pros:</strong> <span id="dd-pros-text"></span></p>
+                <p style="margin-top:10px;"><strong style="color:#ff6868;">Cons:</strong> <span id="dd-cons-text"></span></p>
+            </div>
+
+            <!-- 4 & 5. Math Formula & Symbols -->
+            <div class="dd-section-card">
+                <h3><i class="fa-solid fa-square-root-variable"></i> 4 & 5. Mathematical Formula</h3>
+                <div class="formula-box" id="dd-formula-text" style="margin-bottom: 15px;"></div>
+                <p><strong>Symbol Reference:</strong></p>
+                <p id="dd-symbols-text" style="margin-top: 5px; font-family: monospace;"></p>
+            </div>
+
+            <!-- 6. Solved Example -->
+            <div class="dd-section-card">
+                <h3><i class="fa-solid fa-pen-to-square"></i> 6. Solved Example</h3>
+                <pre id="dd-example-text" style="color: #a0b8d0; background: #000; padding: 15px; border-radius: 8px; overflow-x: auto;"></pre>
+            </div>
+
+            <!-- 7. Cryptanalysis -->
+            <div class="dd-section-card">
+                <h3><i class="fa-solid fa-magnifying-glass-chart"></i> 7. Cryptanalysis Methods</h3>
+                <ul id="dd-cryptanalysis-text" style="color: var(--text-muted); padding-right: 20px; line-height: 1.8;"></ul>
+            </div>
         </div>
     </section>
 </div>

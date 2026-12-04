@@ -10,75 +10,297 @@ function showPage(pageId) {
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-// ==================== إعدادات المفاتيح ومعلومات الخوارزميات ====================
+// ==================== دالة فتح وقفل الصندوق الصغير (Quick Info) ====================
+function toggleDeepDive() {
+    const box = document.getElementById("deep-dive-box");
+    if (box.style.display === "none" || box.style.display === "") {
+        box.style.display = "block";
+    } else {
+        box.style.display = "none";
+    }
+}
+
+// ==================== صفحة الشرح التفصيلي الكبيرة (Full Deep Dive Page) ====================
+function openDeepDive() {
+    const algorithm = document.getElementById("algorithm").value;
+    
+    const data = {
+        caesar: {
+            title: "CAESAR CIPHER",
+            history: "Used by Julius Caesar around 58 BC to protect military messages. It was used extensively by the Roman Empire.",
+            strength: "Very Weak. Historically used before advanced cryptanalysis existed.",
+            pros: "Extremely simple to understand and implement. Good for teaching basic cryptography.",
+            cons: "Highly insecure. Only 25 possible keys. Easily broken by brute force or frequency analysis.",
+            formula: "E(x) = (x + k) mod 26\nD(x) = (x - k) mod 26",
+            symbols: "E: Encryption, D: Decryption, x: Letter's numeric value (A=0), k: Shift key, mod 26: Remainder after dividing by 26.",
+            example: "Plaintext: HELLO\nKey: 3\n\nH (7) + 3 = 10 ➔ K\nE (4) + 3 = 7  ➔ H\nL (11)+ 3 = 14 ➔ O\nL (11)+ 3 = 14 ➔ O\nO (14)+ 3 = 17 ➔ R\n\nCiphertext: KHOOR",
+            cryptanalysis: ["Brute Force (Only 25 keys to try).", "Frequency Analysis (Most common letter is usually 'E').", "Known Plaintext."]
+        },
+        vigenere: {
+            title: "VIGENÈRE CIPHER",
+            history: "Invented by Giovan Battista Bellaso in 1553. It was considered unbreakable for 300 years.",
+            strength: "Historically Strong. Called 'le chiffre indéchiffrable'.",
+            pros: "Much stronger than Caesar. Resists simple frequency analysis.",
+            cons: "Vulnerable to Kasiski examination. Key must be truly random.",
+            formula: "E(xi) = (xi + ki) mod 26",
+            symbols: "xi: Plain text letter value, ki: Key letter value at position i.",
+            example: "Text: ATTACK\nKey: LEMON\n\nA(0)+L(11) = L(11)\nT(19)+E(4) = X(23)\nT(19)+M(12)= F(5)\n...",
+            cryptanalysis: ["Kasiski Examination (Finds key length).", "Friedman Test.", "Frequency Analysis."]
+        },
+        mono: {
+            title: "MONOALPHABETIC CIPHER",
+            history: "Evolved over centuries. Used in the Middle Ages and by secret societies.",
+            strength: "Weak. It hides simple patterns but fails against advanced analysis.",
+            pros: "Hides letter frequency patterns better than simple Caesar.",
+            cons: "Still vulnerable to frequency analysis. Key space is huge but language patterns give it away.",
+            formula: "E(x) = π(x)",
+            symbols: "π: A permutation function mapping each letter to a unique other letter.",
+            example: "Alphabet: ABCDEFGHIJKLMNOPQRSTUVWXYZ\nKey:      QWERTYUIOPASDFGHJKLZXCVBNM\n\nA ➔ Q\nB ➔ W\nC ➔ E\n...",
+            cryptanalysis: ["Frequency Analysis (Matches letter frequency of the target language).", "Pattern Words (Looking for repeating words like 'THE')."]
+        },
+        rail: {
+            title: "RAIL FENCE CIPHER",
+            history: "A transposition cipher used in ancient Greece (Scytale).",
+            strength: "Very Weak. Simple geometric rearrangement.",
+            pros: "Simple to implement and understand. Good for demonstrating transposition.",
+            cons: "Very weak. Easy to crack by trying different rail numbers (usually 2-10).",
+            formula: "No math formula. It's a geometric pattern (Zigzag).",
+            symbols: "Read row by row after writing in a zigzag.",
+            example: "Text: HELLOWORLD\nRails: 3\n\nH . . . O . . . L .\n. E . L . W . R . D\n. . L . . . O . . .\n\nResult: HOLELWRDLO",
+            cryptanalysis: ["Brute Force (Try all possible rail numbers).", "Anagramming (Reassembling the zigzag pattern)."]
+        },
+        otp: {
+            title: "ONE-TIME PAD (VERNAM)",
+            history: "Invented by Gilbert Vernam in 1917. Proven unbreakable by Claude Shannon in 1949.",
+            strength: "Perfectly Secure. Unbreakable IF used correctly.",
+            pros: "Mathematically unbreakable (perfect secrecy).",
+            cons: "Highly impractical. Key must be as long as message, truly random, and used only once.",
+            formula: "C = P ⊕ K",
+            symbols: "C: Ciphertext, P: Plaintext, K: Key, ⊕: XOR operation.",
+            example: "Text (P): 0 1 0 1 (binary)\nKey (K):  1 1 0 0\nXOR (C):  1 0 0 1",
+            cryptanalysis: ["None. If used perfectly, it cannot be broken.", "If key is reused, it's vulnerable to 'Two-Time Pad' attacks."]
+        },
+        hill: {
+            title: "HILL CIPHER",
+            history: "Invented by Lester S. Hill in 1929. First cipher using linear algebra.",
+            strength: "Moderate. Strong against frequency analysis, but vulnerable to known-plaintext.",
+            pros: "Encrypts blocks of letters, hiding individual letter frequencies.",
+            cons: "Vulnerable to known-plaintext attacks. Needs matrix inverse, limiting keys.",
+            formula: "C = K × P mod 26\nP = K⁻¹ × C mod 26",
+            symbols: "C: Cipher vector, P: Plain vector, K: Key Matrix, K⁻¹: Inverse Key Matrix.",
+            example: "Text: HI (7, 8)\nMatrix: [3 3; 2 5]\n\nC1 = 3(7) + 3(8) = 21 + 24 = 45 mod 26 = 19 (T)\nC2 = 2(7) + 5(8) = 14 + 40 = 54 mod 26 = 2 (C)\nResult: TC",
+            cryptanalysis: ["Known Plaintext (Using linear algebra to find the key matrix).", "Brute Force (If matrix size is small)."]
+        },
+        playfair: {
+            title: "PLAYFAIR CIPHER",
+            history: "Invented by Charles Wheatstone in 1854, promoted by Lord Playfair. Used in WWI.",
+            strength: "Moderate. Strong manually, but weak by modern computers.",
+            pros: "Encrypts digraphs (two letters), making frequency analysis harder.",
+            cons: "Vulnerable to modern cryptanalysis. Not secure for today's standards.",
+            formula: "Depends on 5x5 grid rules (Row, Column, Rectangle).",
+            symbols: "Uses digraphs (pairs). J is combined with I.",
+            example: "Key: MONARCHY (Builds 5x5 Grid)\nText: HE LL OX\n\nH and E are in a rectangle: swap columns ➔ E, H\n...",
+            cryptanalysis: ["Digraph Frequency Analysis.", "Known Plaintext."]
+        },
+        rsa: {
+            title: "RSA CIPHER",
+            history: "Invented in 1977 by Rivest, Shamir, and Adleman. Revolutionized public-key cryptography.",
+            strength: "Very Strong. Relies on the difficulty of factoring large primes.",
+            pros: "Solves the key distribution problem. Extremely secure with large primes.",
+            cons: "Very slow compared to symmetric ciphers. Requires large key sizes.",
+            formula: "C = M^e mod n\nM = C^d mod n",
+            symbols: "M: Message, C: Cipher, (e, n): Public Key, (d, n): Private Key.",
+            example: "p=3, q=11, n=33, e=7, d=3\nMessage: M=2\n\nC = 2^7 mod 33 = 128 mod 33 = 29\nDecrypt: M = 29^3 mod 33 = 24389 mod 33 = 2",
+            cryptanalysis: ["Integer Factorization (Finding p and q).", "Side-Channel Attacks (Timing attacks).", "Brute Force (Impossible for 2048-bit keys)."]
+        },
+        aes: {
+            title: "AES CIPHER (ADVANCED ENCRYPTION STANDARD)",
+            history: "Established by NIST in 2001 to replace DES. Global standard for symmetric encryption.",
+            strength: "Military Grade. Current global standard.",
+            pros: "Extremely fast, highly secure. Used everywhere (Wi-Fi, HTTPS, WhatsApp).",
+            cons: "Requires secure key exchange. If key compromised, all data lost.",
+            formula: "State = (SubBytes → ShiftRows → MixColumns → AddRoundKey) × 14",
+            symbols: "State: 4x4 matrix of bytes. Rounds: 10, 12, or 14.",
+            example: "Due to complexity, AES operates on 128-bit blocks. A manual step-by-step example requires Galois Field arithmetic on 16 bytes at a time.",
+            cryptanalysis: ["Brute Force (Impossible with 256-bit keys).", "Side-Channel Attacks.", "Related-Key Attacks (Theoretical)."]
+        },
+        jefferson: {
+            title: "JEFFERSON DISK",
+            history: "Invented by Thomas Jefferson in the 1790s. A mechanical cipher device.",
+            strength: "Historically Strong. Provides a massive number of combinations (26^36).",
+            pros: "Hard to crack manually. Mechanical nature avoids digital interception.",
+            cons: "Obsolete in the digital age. Difficult to distribute physical disks securely.",
+            formula: "Manual Mechanical Rotation.",
+            symbols: "Uses multiple rotating disks with alphabets on them.",
+            example: "Disk 1: ABCDE...\nDisk 2: BCDEF...\nIf aligned to 'HELLO', read from another row.",
+            cryptanalysis: ["Brute Force (Impractical manually).", "Known Plaintext (If the disk alignment is found)."]
+        },
+        sha: {
+            title: "SHA-256 HASH",
+            history: "Published by NSA in 2001. Part of the SHA-2 family.",
+            strength: "Cryptographic Standard. One-way, collision-resistant.",
+            pros: "Cannot be reversed. Used for password storage, digital signatures, and Bitcoin.",
+            cons: "Not for encrypting data (you can't get the original message back).",
+            formula: "H = Hash(Message) -> 256-bit",
+            symbols: "Compression function of bitwise operations (AND, XOR, ROTR).",
+            example: "Message: HELLO\nHash: 185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969",
+            cryptanalysis: ["Collision Attacks (Finding two inputs with same hash).", "Brute Force (Impossible)."]
+        }
+    };
+
+    const algoData = data[algorithm];
+
+    if (algoData) {
+        document.getElementById("dd-page-title").innerHTML = `${algoData.title} <span>DEEP DIVE</span>`;
+        document.getElementById("dd-history-text").textContent = algoData.history;
+        document.getElementById("dd-strength-text").textContent = algoData.strength;
+        document.getElementById("dd-pros-text").textContent = algoData.pros;
+        document.getElementById("dd-cons-text").textContent = algoData.cons;
+        document.getElementById("dd-formula-text").textContent = algoData.formula;
+        document.getElementById("dd-symbols-text").textContent = algoData.symbols;
+        document.getElementById("dd-example-text").textContent = algoData.example;
+
+        const ul = document.getElementById("dd-cryptanalysis-text");
+        ul.innerHTML = "";
+        algoData.cryptanalysis.forEach(item => {
+            ul.innerHTML += `<li>${item}</li>`;
+        });
+
+        showPage('deep-dive');
+    } else {
+        alert("Deep Dive information for this algorithm is coming soon!");
+    }
+}
+
+
+// ==================== إعدادات المفاتيح (Quick Info) ====================
 function getKeySettings() {
     const algorithm = document.getElementById("algorithm").value;
     const keyLabel = document.getElementById("key-label");
     const keyInput = document.getElementById("key");
     const opSelect = document.getElementById("operation");
 
-    // ==== 1. تحديث معلومات الخوارزمية (التاريخ - المميزات - العيوب) ====
     const infoHistory = document.getElementById("info-history");
     const infoPros = document.getElementById("info-pros");
     const infoCons = document.getElementById("info-cons");
 
-    const algoInfo = {
+    // بيانات الصندوق الصغير
+    const ddTitle = document.getElementById("dd-title");
+    const ddStrength = document.getElementById("dd-strength");
+    const ddFormula = document.getElementById("dd-formula");
+    const ddSymbols = document.getElementById("dd-symbols");
+
+    const quickInfoData = {
         caesar: {
-            history: "Used by Julius Caesar around 58 BC to protect military messages. It is one of the earliest and simplest substitution ciphers.",
-            pros: "Very easy to understand and implement. Good for teaching basic cryptography.",
-            cons: "Extremely insecure. Only 25 possible keys (brute force easily). Vulnerable to frequency analysis."
+            name: "Caesar Cipher", strength: "Very Weak (Broken by brute force).",
+            formula: "E(x) = (x + k) mod 26", symbols: "E = Encryption, x = Letter value, k = Shift key."
         },
         vigenere: {
-            history: "Invented by Giovan Battista Bellaso in 1553, later misattributed to Blaise de Vigenère. Known as 'le chiffre indéchiffrable' (the indecipherable cipher) for 300 years.",
-            pros: "Much stronger than Caesar. Resists simple frequency analysis because one letter can be encrypted into different letters.",
-            cons: "Vulnerable to Kasiski examination (finding key length) and Friedman test. Key must be truly random."
+            name: "Vigenère Cipher", strength: "Historically Strong (Now broken by Kasiski).",
+            formula: "E(xi) = (xi + ki) mod 26", symbols: "xi = Plain letter value, ki = Key letter value."
         },
         mono: {
-            history: "Evolved over centuries, used widely in the Middle Ages and by secret societies. Replaces each letter with another based on a permutation.",
-            pros: "Hides letter frequency patterns better than simple Caesar.",
-            cons: "Still vulnerable to frequency analysis. Key space is huge (26!), but language patterns give it away."
+            name: "Monoalphabetic Cipher", strength: "Weak (Vulnerable to frequency analysis).",
+            formula: "E(x) = π(x)", symbols: "π = A permutation function."
         },
         rail: {
-            history: "A transposition cipher used in ancient Greece (Scytale). It doesn't replace letters but rearranges their order.",
-            pros: "Simple to implement and understand. Good for demonstrating transposition.",
-            cons: "Very weak. Easy to crack by trying different rail numbers (usually 2-10)."
+            name: "Rail Fence Cipher", strength: "Very Weak.",
+            formula: "Geometric pattern (Zigzag).", symbols: "Read row by row."
         },
         otp: {
-            history: "Invented by Gilbert Vernam in 1917 and proven unbreakable by Claude Shannon in 1949. Used for the Washington-Moscow hotline during the Cold War.",
-            pros: "Mathematically unbreakable (perfect secrecy) IF used correctly (key random, as long as message, used only once).",
-            cons: "Highly impractical. Key distribution is a huge problem. Reusing the key breaks the security completely."
+            name: "One-Time Pad", strength: "Perfectly Secure (Unbreakable).",
+            formula: "C = P ⊕ K", symbols: "C = Cipher, P = Plain, K = Key, ⊕ = XOR."
         },
         hill: {
-            history: "Invented by Lester S. Hill in 1929. It was the first cipher that could handle more than three symbols at once using linear algebra.",
-            pros: "Strong against simple frequency analysis because it encrypts blocks of letters.",
-            cons: "Vulnerable to known-plaintext attacks. Needs matrix inverse, limiting it to certain keys."
+            name: "Hill Cipher", strength: "Moderate (Vulnerable to known-plaintext).",
+            formula: "C = K × P mod 26", symbols: "C = Cipher vector, K = Key Matrix, P = Plain vector."
         },
         playfair: {
-            history: "Invented by Charles Wheatstone in 1854, but promoted by Lord Playfair. Used by British forces in WWI and WWII.",
-            pros: "Encrypts digraphs (two letters), making frequency analysis harder. Faster than complex ciphers manually.",
-            cons: "Only 26x26 grid, still vulnerable to modern cryptanalysis. Not secure for today's standards."
+            name: "Playfair Cipher", strength: "Moderate.",
+            formula: "5x5 grid rules.", symbols: "Uses digraphs (pairs)."
         },
         rsa: {
-            history: "Invented in 1977 by Rivest, Shamir, and Adleman. It revolutionized cryptography by introducing Public-Key cryptography.",
-            pros: "Solves the key distribution problem (Public/Private keys). Extremely secure with large primes.",
-            cons: "Very slow compared to symmetric ciphers. Requires large key sizes (2048+ bits) for security."
+            name: "RSA Cipher", strength: "Very Strong (Large primes).",
+            formula: "C = M^e mod n", symbols: "M = Message, (e, n) = Public Key."
         },
         aes: {
-            history: "Established by NIST in 2001 as a replacement for DES. It is the global standard for symmetric encryption.",
-            pros: "Extremely fast, highly secure, and efficient. Used everywhere (Wi-Fi, HTTPS, WhatsApp, Banking).",
-            cons: "Requires secure key exchange. If the shared key is compromised, all data is lost."
+            name: "AES Cipher", strength: "Military Grade (Global standard).",
+            formula: "SubBytes → ShiftRows → MixColumns → AddRoundKey", symbols: "Operates on 4x4 matrix of bytes."
         },
         jefferson: {
-            history: "Invented by Thomas Jefferson in the 1790s. It's a mechanical cipher device (cylinder with rotating disks).",
-            pros: "Provides a massive number of combinations (26^36 possibilities). Hard to crack manually.",
-            cons: "Obsolete in the digital age. Difficult to distribute the physical disks securely."
+            name: "Jefferson Disk", strength: "Historically Strong.",
+            formula: "Manual Mechanical Rotation.", symbols: "Uses rotating disks."
         },
         sha: {
-            history: "SHA-256 is part of the SHA-2 family, published by NSA in 2001. It is a cryptographic hash function, not encryption.",
-            pros: "One-way function (cannot be reversed). Used for password storage, digital signatures, and blockchain (Bitcoin).",
-            cons: "Not for encrypting data (you can't get the original message back). Vulnerable to collision attacks if not updated."
+            name: "SHA-256 Hash", strength: "Cryptographic Standard (One-way).",
+            formula: "H = Hash(Message)", symbols: "Bitwise operations (AND, XOR, ROTR)."
         }
     };
+
+    const algoInfo = {
+        caesar: {
+            history: "Used by Julius Caesar around 58 BC to protect military messages.",
+            pros: "Very easy to understand and implement.",
+            cons: "Extremely insecure. Only 25 possible keys."
+        },
+        vigenere: {
+            history: "Invented by Giovan Battista Bellaso in 1553.",
+            pros: "Much stronger than Caesar. Resists simple frequency analysis.",
+            cons: "Vulnerable to Kasiski examination."
+        },
+        mono: {
+            history: "Evolved over centuries, used widely in the Middle Ages.",
+            pros: "Hides letter frequency patterns better than Caesar.",
+            cons: "Still vulnerable to frequency analysis."
+        },
+        rail: {
+            history: "A transposition cipher used in ancient Greece (Scytale).",
+            pros: "Simple to implement and understand.",
+            cons: "Very weak. Easy to crack."
+        },
+        otp: {
+            history: "Invented by Gilbert Vernam in 1917.",
+            pros: "Mathematically unbreakable.",
+            cons: "Highly impractical. Key distribution is a problem."
+        },
+        hill: {
+            history: "Invented by Lester S. Hill in 1929.",
+            pros: "Strong against simple frequency analysis.",
+            cons: "Vulnerable to known-plaintext attacks."
+        },
+        playfair: {
+            history: "Invented by Charles Wheatstone in 1854.",
+            pros: "Encrypts digraphs, making frequency analysis harder.",
+            cons: "Still vulnerable to modern cryptanalysis."
+        },
+        rsa: {
+            history: "Invented in 1977 by Rivest, Shamir, and Adleman.",
+            pros: "Solves the key distribution problem. Extremely secure.",
+            cons: "Very slow compared to symmetric ciphers."
+        },
+        aes: {
+            history: "Established by NIST in 2001 as a replacement for DES.",
+            pros: "Extremely fast, highly secure, and efficient.",
+            cons: "Requires secure key exchange."
+        },
+        jefferson: {
+            history: "Invented by Thomas Jefferson in the 1790s.",
+            pros: "Provides a massive number of combinations.",
+            cons: "Obsolete in the digital age."
+        },
+        sha: {
+            history: "SHA-256 is part of the SHA-2 family, published by NSA in 2001.",
+            pros: "One-way function (cannot be reversed).",
+            cons: "Not for encrypting data (you can't get the original message back)."
+        }
+    };
+
+    if (quickInfoData[algorithm]) {
+        ddTitle.textContent = quickInfoData[algorithm].name + " - QUICK INFO";
+        ddStrength.textContent = quickInfoData[algorithm].strength;
+        ddFormula.innerHTML = quickInfoData[algorithm].formula;
+        ddSymbols.textContent = quickInfoData[algorithm].symbols;
+    }
 
     if (algoInfo[algorithm]) {
         infoHistory.textContent = algoInfo[algorithm].history;
@@ -86,7 +308,7 @@ function getKeySettings() {
         infoCons.textContent = algoInfo[algorithm].cons;
     }
 
-    // ==== 2. إعدادات المفاتيح ====
+    // ==== إعدادات المفاتيح ====
     if (algorithm === "sha") {
         opSelect.value = "encrypt";
         opSelect.disabled = true;
@@ -493,8 +715,30 @@ function processMessage() {
         let output;
         const decrypt = operation === "decrypt";
 
-       // استدعاء الشرح التفصيلي لكل خوارزمية من ملف steps.js
-stepsContent.innerHTML = generateSteps(algorithm, text, key, decrypt, alphabet);
+        if (algorithm === "caesar") {
+            if (!/^\d+$/.test(key)) throw new Error("Enter a valid shift number.");
+            output = caesar(text, Number(key), decrypt);
+        } else if (algorithm === "vigenere") {
+            output = vigenere(text, key, decrypt);
+        } else if (algorithm === "mono") {
+            output = monoalphabetic(text, key, decrypt);
+        } else if (algorithm === "rail") {
+            output = railFence(text, key, decrypt);
+        } else if (algorithm === "otp") {
+            output = oneTimePad(text, key, decrypt);
+        } else if (algorithm === "hill") {
+            output = hillCipher(text, key, decrypt);
+        } else if (algorithm === "playfair") {
+            output = playfairCipher(text, key, decrypt);
+        } else if (algorithm === "rsa") {
+            output = rsaCipher(text, key, decrypt);
+        } else if (algorithm === "aes") {
+            output = aesCipher(text, key, decrypt);
+        } else if (algorithm === "jefferson") {
+            output = jeffersonDisk(text, key, decrypt);
+        } else if (algorithm === "sha") {
+            output = shaHash(text);
+        }
 
         result.textContent = output;
         status.textContent = "Operation completed successfully!";
@@ -505,14 +749,18 @@ stepsContent.innerHTML = generateSteps(algorithm, text, key, decrypt, alphabet);
             stepsBox.style.display = "block";
 
             if (algorithm === "caesar") {
-                const shift = Number(key);
+                const shift = Number(key) % 26;
                 const firstChars = text.substring(0, 3).toUpperCase();
+                stepsContent.innerHTML += `<div class="step-line" style="color:var(--neon-blue); font-weight:bold;">Alphabet Shift:</div>`;
+                stepsContent.innerHTML += `<div class="step-line" style="font-family:monospace;">Original: <span class="highlight-char">${alphabet}</span></div>`;
+                stepsContent.innerHTML += `<div class="step-line" style="font-family:monospace;">Shifted:  <span class="highlight-char">${alphabet.slice(shift) + alphabet.slice(0, shift)}</span></div>`;
+                stepsContent.innerHTML += `<br><div class="step-line" style="color:var(--neon-blue); font-weight:bold;">Letter by Letter:</div>`;
                 firstChars.split('').forEach(char => {
                     if (/[A-Z]/.test(char)) {
                         const charCode = char.charCodeAt(0) - 65;
                         const newCode = decrypt ? (charCode - shift + 26) % 26 : (charCode + shift) % 26;
                         const newChar = String.fromCharCode(newCode + 65);
-                        stepsContent.innerHTML += `<div class="step-line">Letter <span class="highlight-char">${char}</span> ${decrypt ? 'moves back' : 'shifts forward'} by <span class="highlight-char">${shift}</span> ➔ <span class="highlight-char">${newChar}</span></div>`;
+                        stepsContent.innerHTML += `<div class="step-line">Char: <span class="highlight-char">${char}</span> (Pos: ${charCode}) ${decrypt ? '−' : '+'} Key: <span class="highlight-char">${shift}</span> ➔ New Pos: ${newCode} ➔ Char: <span class="highlight-char">${newChar}</span></div>`;
                     }
                 });
             } 
