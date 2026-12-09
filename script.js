@@ -686,7 +686,6 @@ function rsaCipher(text, keyStr, decrypt) {
         for (let c of encryptedNums) {
             if (isNaN(c)) throw new Error("❌ Encrypted text must be numbers separated by spaces.");
             if (c >= n) throw new Error(`❌ Cipher value ${c} is ≥ n (${n}). Wrong key.`);
-            // هنا بنستخدم d اللي حسبناه فوق
             result += String.fromCharCode(modPow(c, d, n));
         }
         return result;
@@ -695,47 +694,7 @@ function rsaCipher(text, keyStr, decrypt) {
         for (let i = 0; i < text.length; i++) {
             let m = text.charCodeAt(i);
             if (m >= n) throw new Error(`❌ Character '${text[i]}' (code ${m}) is too large for n=${n}. Use larger primes.`);
-            // هنا بنستخدم e
             result.push(modPow(m, e, n));
-        }
-        return result.join(" ");
-    }
-}
-else {
-        // في فك التشفير: key = d
-        const e = modInverse(key, phi);
-        if (e === -1) 
-            throw new Error(`❌ d = ${key} is not a valid private exponent for φ(n) = ${phi}.`);
-        if ((key * e) % phi !== 1) 
-            throw new Error(`❌ Invalid private key d for this p, q.`);
-    }
-
-    function modPow(base, exp, mod) {
-        let res = 1;
-        base = base % mod;
-        while (exp > 0) {
-            if (exp % 2 === 1) res = (res * base) % mod;
-            exp = Math.floor(exp / 2);
-            base = (base * base) % mod;
-        }
-        return res;
-    }
-
-    if (decrypt) {
-        let result = "";
-        let encryptedNums = text.trim().split(/\s+/).map(Number);
-        for (let c of encryptedNums) {
-            if (isNaN(c)) throw new Error("❌ Encrypted text must be numbers separated by spaces.");
-            if (c >= n) throw new Error(`❌ Cipher value ${c} is ≥ n (${n}). Wrong key.`);
-            result += String.fromCharCode(modPow(c, key, n));
-        }
-        return result;
-    } else {
-        let result = [];
-        for (let i = 0; i < text.length; i++) {
-            let m = text.charCodeAt(i);
-            if (m >= n) throw new Error(`❌ Character '${text[i]}' (code ${m}) is too large for n=${n}. Use larger primes.`);
-            result.push(modPow(m, key, n));
         }
         return result.join(" ");
     }
