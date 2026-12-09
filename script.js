@@ -643,13 +643,12 @@ function playfairCipher(text, keyStr, decrypt) {
         return result;
     }
 }
-
 function rsaCipher(text, keyStr, decrypt) {
     let parts = keyStr.trim().split(/\s+/).map(Number);
     if (parts.length !== 3 || parts.some(isNaN)) 
-        throw new Error("❌ Key must be 3 numbers (p, q, e) for encrypt or (p, q, d) for decrypt.");
+        throw new Error("❌ Key must be 3 numbers (p, q, e).");
     
-    let [p, q, key] = parts;
+    let [p, q, e] = parts;
 
     // التحقق من إن p و q أعداد أولية
     if (!isPrime(p)) throw new Error(`❌ p = ${p} is NOT a prime number.`);
@@ -659,13 +658,50 @@ function rsaCipher(text, keyStr, decrypt) {
     let n = p * q;
     let phi = (p - 1) * (q - 1);
 
-    if (!decrypt) {
-        // في التشفير: key = e
-        if (key <= 1 || key >= phi) 
-            throw new Error(`❌ e must be between 2 and ${phi - 1}.`);
-        if (gcd(key, phi) !== 1) 
-            throw new Error(`❌ e = ${key} is not coprime with φ(n) = ${phi}. Choose another e.`);
+    // التحقق من صحة e
+    if (e <= 1 || e >= phi) 
+        throw new Error(`❌ e must be between 2 and ${phi - 1}.`);
+    if (gcd(e, phi) !== 1) 
+        throw new Error(`❌ e = ${e} is not coprime with φ(n) = ${phi}. Choose another e.`);
+
+    // حساب المفتاح الخاص d أوتوماتيك
+    let d = modInverse(e, phi);
+    if (d === -1) 
+        throw new Error(`❌ Could not compute private key d for e = ${e}.`);
+
+    function modPow(base, exp, mod) {
+        let res = 1;
+        base = base % mod;
+        while (exp > 0) {
+            if (exp % 2 === 1) res = (res * base) % mod;
+            exp = Math.floor(exp / 2);
+            base = (base * base) % mod;
+        }
+        return res;
+    }
+
+    if (decrypt) {
+        let result = "";
+        let encryptedNums = text.trim().split(/\s+/).map(Number);
+        for (let c of encryptedNums) {
+            if (isNaN(c)) throw new Error("❌ Encrypted text must be numbers separated by spaces.");
+            if (c >= n) throw new Error(`❌ Cipher value ${c} is ≥ n (${n}). Wrong key.`);
+            // هنا بنستخدم d اللي حسبناه فوق
+            result += String.fromCharCode(modPow(c, d, n));
+        }
+        return result;
     } else {
+        let result = [];
+        for (let i = 0; i < text.length; i++) {
+            let m = text.charCodeAt(i);
+            if (m >= n) throw new Error(`❌ Character '${text[i]}' (code ${m}) is too large for n=${n}. Use larger primes.`);
+            // هنا بنستخدم e
+            result.push(modPow(m, e, n));
+        }
+        return result.join(" ");
+    }
+}
+else {
         // في فك التشفير: key = d
         const e = modInverse(key, phi);
         if (e === -1) 
