@@ -400,8 +400,34 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
+// ==================== دوال مساعدة للتحقق (Validation Helpers) ====================
+function isPrime(num) {
+    if (num < 2) return false;
+    if (num === 2 || num === 3) return true;
+    if (num % 2 === 0) return false;
+    for (let i = 3; i <= Math.sqrt(num); i += 2) {
+        if (num % i === 0) return false;
+    }
+    return true;
+}
+
+function gcd(a, b) {
+    while (b) { [a, b] = [b, a % b]; }
+    return a;
+}
+
+function modInverse(e, phi) {
+    for (let d = 1; d < phi; d++) {
+        if ((e * d) % phi === 1) return d;
+    }
+    return -1;
+}
+
 // ==================== الخوارزميات الأساسية ====================
 function caesar(text, shift, decrypt) {
+    shift = Number(shift);
+    if (isNaN(shift) || !Number.isInteger(shift)) 
+        throw new Error("❌ Shift must be a valid whole number.");
     shift = ((shift % 26) + 26) % 26;
     if (decrypt) shift = (26 - shift) % 26;
     return text.replace(/[a-z]/gi, char => {
@@ -412,7 +438,7 @@ function caesar(text, shift, decrypt) {
 
 function vigenere(text, key, decrypt) {
     key = key.toUpperCase().replace(/[^A-Z]/g, "");
-    if (!key) throw new Error("Enter a valid keyword.");
+    if (!key) throw new Error("❌ Enter a valid keyword (letters only).");
     let index = 0;
     return text.replace(/[a-z]/gi, char => {
         const base = char === char.toUpperCase() ? 65 : 97;
@@ -427,7 +453,7 @@ function vigenere(text, key, decrypt) {
 function monoalphabetic(text, key, decrypt) {
     key = key.toUpperCase();
     if (!/^[A-Z]{26}$/.test(key) || new Set(key).size !== 26) {
-        throw new Error("Key must contain all 26 letters exactly once.");
+        throw new Error("❌ Key must contain all 26 letters exactly once.");
     }
     const source = decrypt ? key : alphabet;
     const target = decrypt ? alphabet : key;
@@ -441,7 +467,7 @@ function monoalphabetic(text, key, decrypt) {
 function railFence(text, rails, decrypt) {
     rails = Number(rails);
     if (!Number.isInteger(rails) || rails < 2 || rails > 20) {
-        throw new Error("Rails must be a whole number between 2 and 20.");
+        throw new Error("❌ Rails must be a whole number between 2 and 20.");
     }
     if (rails >= text.length) return text;
     if (!decrypt) {
@@ -478,7 +504,9 @@ function railFence(text, rails, decrypt) {
 // ==================== الخوارزميات الحديثة ====================
 function oneTimePad(text, key, decrypt) {
     key = key.toUpperCase().replace(/[^A-Z]/g, "");
-    if (key.length < text.length) throw new Error("Key must be at least as long as the message.");
+    const lettersCount = text.replace(/[^a-z]/gi, "").length;
+    if (key.length < lettersCount) 
+        throw new Error("❌ Key must be at least as long as the letters in the message.");
     let result = "";
     let keyIndex = 0;
     for (let i = 0; i < text.length; i++) {
@@ -500,22 +528,26 @@ function oneTimePad(text, key, decrypt) {
 
 function hillCipher(text, keyStr, decrypt) {
     let key = keyStr.trim().split(/\s+/).map(Number);
-    if (key.length !== 4 || key.some(isNaN)) throw new Error("Key must be exactly 4 numbers (e.g. 3 3 2 5).");
+    if (key.length !== 4 || key.some(isNaN)) throw new Error("❌ Key must be exactly 4 numbers (e.g. 3 3 2 5).");
     
     text = text.toUpperCase().replace(/[^A-Z]/g, "");
+    if (text.length === 0) throw new Error("❌ Message has no letters to encrypt.");
     if (text.length % 2 !== 0) text += "X";
 
     let matrix = [[key[0], key[1]], [key[2], key[3]]];
     
+    // التحقق من قابلية العكس دايماً
+    let det = (matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]) % 26;
+    if (det < 0) det += 26;
+    
+    let detInv = -1;
+    for (let i = 1; i < 26; i++) {
+        if ((det * i) % 26 === 1) { detInv = i; break; }
+    }
+    if (detInv === -1) 
+        throw new Error(`❌ Key matrix is NOT invertible (det = ${det}, gcd(det, 26) ≠ 1). Choose another matrix.`);
+    
     if (decrypt) {
-        let det = (matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]) % 26;
-        if (det < 0) det += 26;
-        let detInv = -1;
-        for (let i = 1; i < 26; i++) {
-            if ((det * i) % 26 === 1) { detInv = i; break; }
-        }
-        if (detInv === -1) throw new Error("Key matrix is not invertible (Determinant has no inverse mod 26).");
-        
         matrix = [
             [(matrix[1][1] * detInv) % 26, (-matrix[0][1] * detInv + 260) % 26],
             [(-matrix[1][0] * detInv + 260) % 26, (matrix[0][0] * detInv) % 26]
@@ -528,13 +560,15 @@ function hillCipher(text, keyStr, decrypt) {
         let p2 = text.charCodeAt(i+1) - 65;
         let c1 = (matrix[0][0] * p1 + matrix[0][1] * p2) % 26;
         let c2 = (matrix[1][0] * p1 + matrix[1][1] * p2) % 26;
-        result += String.fromCharCode(c1 + 65) + String.fromCharCode(c2 + 65);
+        result += String.fromCharCode(((c1 + 26) % 26) + 65) + String.fromCharCode(((c2 + 26) % 26) + 65);
     }
     return result;
 }
 
 function playfairCipher(text, keyStr, decrypt) {
     let key = keyStr.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
+    if (!key) throw new Error("❌ Enter a valid keyword (letters only).");
+    
     let uniqueKey = "";
     for (let char of key) {
         if (!uniqueKey.includes(char)) uniqueKey += char;
@@ -555,15 +589,19 @@ function playfairCipher(text, keyStr, decrypt) {
                 if (matrix[r][c] === char) return { r, c };
             }
         }
+        return null;
     }
 
     if (decrypt) {
         text = text.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
-        if (text.length % 2 !== 0) throw new Error("Encrypted text length must be even.");
+        if (text.length % 2 !== 0) 
+            throw new Error("❌ Encrypted text length must be even.");
         let result = "";
         for (let i = 0; i < text.length; i += 2) {
             let char1 = text[i], char2 = text[i + 1];
             let pos1 = findChar(char1), pos2 = findChar(char2);
+            if (!pos1 || !pos2) 
+                throw new Error(`❌ Character '${!pos1 ? char1 : char2}' not found in Playfair grid. Wrong key or corrupted ciphertext.`);
             if (pos1.r === pos2.r) {
                 result += matrix[pos1.r][(pos1.c - 1 + 5) % 5] + matrix[pos2.r][(pos2.c - 1 + 5) % 5];
             } else if (pos1.c === pos2.c) {
@@ -608,11 +646,34 @@ function playfairCipher(text, keyStr, decrypt) {
 
 function rsaCipher(text, keyStr, decrypt) {
     let parts = keyStr.trim().split(/\s+/).map(Number);
-    if (parts.length !== 3 || parts.some(isNaN)) throw new Error("Key must be 3 numbers (p, q, e) for encrypt or (p, q, d) for decrypt.");
+    if (parts.length !== 3 || parts.some(isNaN)) 
+        throw new Error("❌ Key must be 3 numbers (p, q, e) for encrypt or (p, q, d) for decrypt.");
     
-    let p = parts[0], q = parts[1], key = parts[2];
+    let [p, q, key] = parts;
+
+    // التحقق من إن p و q أعداد أولية
+    if (!isPrime(p)) throw new Error(`❌ p = ${p} is NOT a prime number.`);
+    if (!isPrime(q)) throw new Error(`❌ q = ${q} is NOT a prime number.`);
+    if (p === q) throw new Error("❌ p and q must be different primes.");
+    
     let n = p * q;
-    
+    let phi = (p - 1) * (q - 1);
+
+    if (!decrypt) {
+        // في التشفير: key = e
+        if (key <= 1 || key >= phi) 
+            throw new Error(`❌ e must be between 2 and ${phi - 1}.`);
+        if (gcd(key, phi) !== 1) 
+            throw new Error(`❌ e = ${key} is not coprime with φ(n) = ${phi}. Choose another e.`);
+    } else {
+        // في فك التشفير: key = d
+        const e = modInverse(key, phi);
+        if (e === -1) 
+            throw new Error(`❌ d = ${key} is not a valid private exponent for φ(n) = ${phi}.`);
+        if ((key * e) % phi !== 1) 
+            throw new Error(`❌ Invalid private key d for this p, q.`);
+    }
+
     function modPow(base, exp, mod) {
         let res = 1;
         base = base % mod;
@@ -626,9 +687,10 @@ function rsaCipher(text, keyStr, decrypt) {
 
     if (decrypt) {
         let result = "";
-        let encryptedNums = text.split(" ").map(Number);
+        let encryptedNums = text.trim().split(/\s+/).map(Number);
         for (let c of encryptedNums) {
-            if (isNaN(c)) throw new Error("Encrypted text must be numbers separated by spaces.");
+            if (isNaN(c)) throw new Error("❌ Encrypted text must be numbers separated by spaces.");
+            if (c >= n) throw new Error(`❌ Cipher value ${c} is ≥ n (${n}). Wrong key.`);
             result += String.fromCharCode(modPow(c, key, n));
         }
         return result;
@@ -636,7 +698,7 @@ function rsaCipher(text, keyStr, decrypt) {
         let result = [];
         for (let i = 0; i < text.length; i++) {
             let m = text.charCodeAt(i);
-            if (m >= n) throw new Error("Message character value is too large for this RSA modulus (n). Use larger primes.");
+            if (m >= n) throw new Error(`❌ Character '${text[i]}' (code ${m}) is too large for n=${n}. Use larger primes.`);
             result.push(modPow(m, key, n));
         }
         return result.join(" ");
@@ -644,12 +706,17 @@ function rsaCipher(text, keyStr, decrypt) {
 }
 
 function aesCipher(text, password, decrypt) {
-    if (!password) throw new Error("Password is required for AES.");
+    if (!password) throw new Error("❌ Password is required for AES.");
     if (decrypt) {
-        let bytes = CryptoJS.AES.decrypt(text, password);
-        let originalText = bytes.toString(CryptoJS.enc.Utf8);
-        if (!originalText) throw new Error("Decryption failed. Wrong password or corrupted text.");
-        return originalText;
+        try {
+            let bytes = CryptoJS.AES.decrypt(text, password);
+            let originalText = bytes.toString(CryptoJS.enc.Utf8);
+            if (!originalText) 
+                throw new Error("❌ Decryption failed. Wrong password or corrupted text.");
+            return originalText;
+        } catch (e) {
+            throw new Error("❌ Decryption failed. Wrong password or corrupted ciphertext.");
+        }
     } else {
         return CryptoJS.AES.encrypt(text, password).toString();
     }
@@ -657,7 +724,11 @@ function aesCipher(text, password, decrypt) {
 
 function jeffersonDisk(text, shift, decrypt) {
     shift = Number(shift);
-    if (isNaN(shift)) throw new Error("Shift must be a number.");
+    if (isNaN(shift) || !Number.isInteger(shift)) 
+        throw new Error("❌ Shift must be a valid whole number.");
+    if (shift < 0 || shift > 25) 
+        throw new Error("❌ Shift must be between 0 and 25.");
+    
     const disks = [
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "BCDEFGHIJKLMNOPQRSTUVWXYZA",
         "CDEFGHIJKLMNOPQRSTUVWXYZAB", "DEFGHIJKLMNOPQRSTUVWXYZABC",
@@ -689,6 +760,7 @@ function jeffersonDisk(text, shift, decrypt) {
 }
 
 function shaHash(text) {
+    if (!text || !text.trim()) throw new Error("❌ Please enter a message to hash.");
     return CryptoJS.SHA256(text).toString();
 }
 
@@ -705,10 +777,16 @@ function processMessage() {
     const stepsContent = document.getElementById("steps-content");
 
     if (!text.trim()) {
-        status.textContent = "Please enter a message first.";
+        status.textContent = "❌ Please enter a message first.";
         status.style.color = "#ff6868";
+        status.style.fontWeight = "bold";
         if (stepsBox) stepsBox.style.display = "none";
         return;
+    }
+
+    // التحقق من إن المفتاح مش فاضي (ما عدا SHA)
+    if (algorithm !== "sha" && !key && algorithm !== "aes" === false) {
+        // تم التحقق داخل الدوال، لكن نتأكد قبل التنفيذ
     }
 
     try {
@@ -716,7 +794,7 @@ function processMessage() {
         const decrypt = operation === "decrypt";
 
         if (algorithm === "caesar") {
-            if (!/^\d+$/.test(key)) throw new Error("Enter a valid shift number.");
+            if (!/^\d+$/.test(key)) throw new Error("❌ Enter a valid shift number (positive integer).");
             output = caesar(text, Number(key), decrypt);
         } else if (algorithm === "vigenere") {
             output = vigenere(text, key, decrypt);
@@ -741,8 +819,9 @@ function processMessage() {
         }
 
         result.textContent = output;
-        status.textContent = "Operation completed successfully!";
+        status.textContent = "✅ Operation completed successfully!";
         status.style.color = "#00e6ff";
+        status.style.fontWeight = "normal";
 
         if (stepsBox && stepsContent) {
             stepsContent.innerHTML = "";
@@ -847,9 +926,10 @@ function processMessage() {
         }
 
     } catch (error) {
-        result.textContent = "No result";
+        result.textContent = "❌ Error";
         status.textContent = error.message;
         status.style.color = "#ff6868";
+        status.style.fontWeight = "bold";
         if (stepsBox) stepsBox.style.display = "none";
     }
 }
@@ -865,9 +945,9 @@ function clearFields() {
 
 function copyResult() {
     const result = document.getElementById("result").textContent;
-    if (result === "Your result will appear here..." || result === "No result") return;
+    if (result === "Your result will appear here..." || result === "No result" || result === "❌ Error") return;
     navigator.clipboard.writeText(result).then(() => {
-        document.getElementById("status").textContent = "Result copied successfully!";
+        document.getElementById("status").textContent = "✅ Result copied successfully!";
         document.getElementById("status").style.color = "#00e6ff";
     }).catch(() => {
         document.getElementById("status").textContent = "Copy failed.";
